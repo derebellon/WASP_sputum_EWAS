@@ -260,8 +260,7 @@ expected input formats using synthetic values.
 The official LCA assignment is `LCA_class_assignment_FRESH_profile.csv` (1,354 participants; the one shared with the DataHub).
 `LCA_class_assignment_FROZEN_feb2026.csv` (183 participants) is a superseded February 2026 snapshot and is legacy. The environment
 variable `LCA_FROZEN_CSV` is a historical name: always set it explicitly to the FRESH file (as `run_pipeline_fresh.sh` does), because
-several scripts fall back to the legacy file when it is unset. Outputs in `results/` and `figures/` were produced with the legacy
-assignment; `results_fresh/` and `figures_fresh/` use the official one.
+several scripts fall back to the legacy file when it is unset. Outputs in `results_fresh/` and `figures_fresh/` were produced with the official assignment. The provenance of the LCA assignment behind `results/` and `figures/` is not recorded here; confirm it before reusing those outputs.
 
 ## References
 
