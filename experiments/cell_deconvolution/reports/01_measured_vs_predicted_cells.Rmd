@@ -1,0 +1,352 @@
+---
+title: "Experiment 1. Sputum cell counts by microscopy vs DNA-methylation predicted fractions"
+subtitle: "WASP sputum EWAS, complementary experiment (cell deconvolution)"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: hide
+    self_contained: true
+    theme: flatly
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.align = "center", dpi = 110)
+knitr::opts_knit$set(root.dir = normalizePath("../../.."))   # repository root
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(readr); library(ggplot2); library(patchwork); library(knitr)
+})
+theme_set(theme_bw(base_size = 12))
+```
+
+```{r load}
+EXP <- "experiments/cell_deconvolution"
+pred <- read_csv(file.path(EXP, "results/predicted_cell_fractions.csv"), show_col_types = FALSE)
+load(file.path("/home/lsh2301541/EPIC/data", "clinical_QC-EPIGEN_meffil.RData"))   # qc_epigen_df
+num_cols <- "^sp_(neutrophils|lymphocytes|monocytesmacrophages|eosinophils|bronchialepithelialcells|squamouscells)[12]$|count[12]$"
+counts <- read_csv("/home/lsh2301541/EPIC/data/counts.csv", col_types = cols(.default = "c")) %>%
+  mutate(across(matches(num_cols), ~ suppressWarnings(as.numeric(.x)))) %>%
+  distinct(studysubjectid, .keep_all = TRUE)
+
+d <- pred %>%
+  left_join(qc_epigen_df %>% dplyr::select(Sample_Name, centre_name, LCA_label,
+              ends_with("_ratio")), by = "Sample_Name") %>%
+  left_join(counts, by = "studysubjectid")
+```
+
+# Question and design
+
+The primary EWAS adjusted for sputum cell composition using **microscopy differential
+counts** (neutrophils, lymphocytes, monocytes/macrophages, eosinophils and squamous
+cells). An alternative, common in EWAS, is to **predict** cell fractions from the
+methylation data itself with a reference-based algorithm (Houseman constrained
+projection). Here we ask how well the two agree in the same `r nrow(d)` sputum samples
+that enter the EWAS.
+
+**Methods compared** (all run on the normalised beta matrix of the analysed samples,
+script `scripts/01_deconvolution.R`):
+
+| Label | Algorithm | Reference | Cell types it returns |
+|---|---|---|---|
+| `HEPI_CP` (primary) | Houseman constrained projection, hierarchical EpiDISH (HEpiDISH) | `centEpiFibIC.m` then `centBloodSub.m` | Epi, Fib, B, NK, CD4T, CD8T, Mono, Neutro, Eosino |
+| `HEPI_RPC` | Robust partial correlations (EpiDISH default) | same | same |
+| `BLOOD_HS` | Houseman (meffil) | blood GSE35069 complete | Bcell, CD4T, CD8T, NK, Mono, Neu, Eos |
+| `SALIVA_HS` | Houseman (meffil) | saliva GSE147318 | CD45pos (immune), large (epithelial) |
+
+HEpiDISH is the primary method because it is the only one that estimates an
+**epithelial** compartment and also splits immune cells into the blood subtypes that
+map onto the microscopy categories. The pure blood reference is included because it is
+what "Houseman" usually means in practice; the saliva reference because it is the
+closest tissue in meffil (but it only splits immune vs epithelial).
+
+**Mapping of categories.** Microscopy cannot separate lymphocyte subtypes, and the
+algorithm cannot see macrophages (no macrophage reference exists), so categories are
+summed or matched as follows:
+
+| Microscopy | Predicted (HEpiDISH / blood) |
+|---|---|
+| Neutrophils | Neutro / Neu |
+| Lymphocytes | B + NK + CD4T + CD8T |
+| Monocytes/macrophages | Mono |
+| Eosinophils | Eosino / Eos |
+| Squamous + bronchial epithelial | Epi (HEpiDISH), large (saliva) |
+| All non-squamous leukocytes | sum of the immune subtypes (HEpiDISH), CD45pos (saliva) |
+
+**Two scales.** The microscopy percentages for leukocytes are expressed *per 100
+non-squamous cells* (that is how the EWAS covariates were built: `neutrophils1_ratio`
+etc.), while squamous cells are expressed per 100 total cells. We therefore compare on
+two scales:
+
+1. **Leukocyte scale** (the scale of the EWAS covariates): measured % of non-squamous
+   cells vs each predicted leukocyte type divided by the predicted immune total.
+2. **Whole-sample scale**: measured count / total cell count (squamous included) vs the
+   predicted fraction re-scaled to sum to 1 over all predicted cell types.
+
+```{r build}
+tot <- d$sp_totalcellcount1
+meas_total <- tibble(
+  Sample_Name = d$Sample_Name,
+  Neutrophils = d$sp_neutrophilscount1 / tot,
+  Lymphocytes = d$sp_lymphocytescount1 / tot,
+  `Monocytes/macrophages` = d$sp_monocytesmacrophagescount1 / tot,
+  Eosinophils = d$sp_eosinophilscount1 / tot,
+  Epithelial  = (d$sp_squamouscellscount1 + d$sp_bronchialepithcellscount1) / tot)
+meas_leuk <- tibble(
+  Sample_Name = d$Sample_Name,
+  Neutrophils = d$sp_neutrophils1 / 100, Lymphocytes = d$sp_lymphocytes1 / 100,
+  `Monocytes/macrophages` = d$sp_monocytesmacrophages1 / 100, Eosinophils = d$sp_eosinophils1 / 100)
+
+hepi <- function(p) {
+  g <- function(x) d[[paste0(p, x)]]
+  tibble(Sample_Name = d$Sample_Name, Neutrophils = g("Neutro"),
+         Lymphocytes = g("B") + g("NK") + g("CD4T") + g("CD8T"),
+         `Monocytes/macrophages` = g("Mono"), Eosinophils = g("Eosino"),
+         Epithelial = g("Epi"), Fib = g("Fib"))
+}
+blood <- tibble(Sample_Name = d$Sample_Name, Neutrophils = d$BLOOD_HS_Neu,
+                Lymphocytes = d$BLOOD_HS_Bcell + d$BLOOD_HS_CD4T + d$BLOOD_HS_CD8T + d$BLOOD_HS_NK,
+                `Monocytes/macrophages` = d$BLOOD_HS_Mono, Eosinophils = d$BLOOD_HS_Eos)
+leuk <- c("Neutrophils", "Lymphocytes", "Monocytes/macrophages", "Eosinophils")
+pos  <- function(x) pmax(x, 0)    # Houseman CP can return tiny negative values (-1e-17)
+
+to_leuk  <- function(p) { s <- rowSums(pos(as.matrix(p[, leuk]))); p %>% mutate(across(all_of(leuk), ~ pos(.x) / s)) }
+to_total <- function(p) { cols <- intersect(c(leuk, "Epithelial", "Fib"), names(p))
+  s <- rowSums(pos(as.matrix(p[, cols]))); p %>% mutate(across(all_of(cols), ~ pos(.x) / s)) }
+
+pred_leuk  <- list(HEPI_CP = to_leuk(hepi("HEPI_CP_")), HEPI_RPC = to_leuk(hepi("HEPI_RPC_")), BLOOD_HS = to_leuk(blood))
+pred_total <- list(HEPI_CP = to_total(hepi("HEPI_CP_")), HEPI_RPC = to_total(hepi("HEPI_RPC_")))
+
+long <- function(m, p, scale, method) {
+  cells <- intersect(setdiff(names(m), "Sample_Name"), names(p))
+  inner_join(m %>% pivot_longer(all_of(cells), names_to = "cell", values_to = "measured"),
+             p %>% dplyr::select(Sample_Name, all_of(cells)) %>% pivot_longer(-Sample_Name, names_to = "cell", values_to = "predicted"),
+             by = c("Sample_Name", "cell")) %>% mutate(scale = scale, method = method)
+}
+L <- bind_rows(
+  lapply(names(pred_leuk),  function(k) long(meas_leuk,  pred_leuk[[k]],  "Leukocyte scale", k)),
+  lapply(names(pred_total), function(k) long(meas_total, pred_total[[k]], "Whole-sample scale", k)),
+  tibble(Sample_Name = d$Sample_Name, cell = "Epithelial", measured = meas_total$Epithelial,
+         predicted = pmax(d$SALIVA_HS_large, 0), scale = "Whole-sample scale", method = "SALIVA_HS"),
+  tibble(Sample_Name = d$Sample_Name, cell = "Leukocytes (non-squamous)", measured = d$sp_totalnonsquamouscellscount1 / tot,
+         predicted = pmax(d$SALIVA_HS_CD45pos, 0), scale = "Whole-sample scale", method = "SALIVA_HS"),
+  tibble(Sample_Name = d$Sample_Name, cell = "Leukocytes (non-squamous)", measured = d$sp_totalnonsquamouscellscount1 / tot,
+         predicted = rowSums(as.matrix(pred_total$HEPI_CP[, leuk])), scale = "Whole-sample scale", method = "HEPI_CP")
+) %>% left_join(d %>% dplyr::select(Sample_Name, centre_name, goodquality_sputum1), by = "Sample_Name")
+```
+
+# Data checks
+
+```{r checks}
+bad <- d %>% mutate(sum_leuk_pct = sp_neutrophils1 + sp_lymphocytes1 + sp_monocytesmacrophages1 + sp_eosinophils1 +
+                      coalesce(sp_bronchialepithelialcells1, 0),
+                    mono_gt_total = sp_monocytesmacrophagescount1 > sp_totalcellcount1) %>%
+  filter(is.na(sp_totalcellcount1) | mono_gt_total | abs(sum_leuk_pct - 100) > 2 |
+         sp_totalnonsquamouscellscount1 > sp_totalcellcount1) %>%
+  mutate(issue = case_when(is.na(sp_totalcellcount1) ~ "counts missing",
+                           abs(sum_leuk_pct - 100) > 2 ~ "leukocyte % do not sum to 100",
+                           TRUE ~ "total count < non-squamous count"))
+## aggregated only: individual-level data are not published
+kable(bad %>% count(centre_name, issue, name = "n_samples"),
+      caption = "Samples with missing or internally inconsistent counts (by centre)")
+```
+
+```{r hepi-sum}
+s_cp <- rowSums(pos(as.matrix(hepi("HEPI_CP_")[, c(leuk, "Epithelial", "Fib")])))
+```
+
+- `r nrow(bad)` samples have missing or inconsistent microscopy counts (table above);
+  they are kept in the correlation analysis (rank-based statistics are robust to them)
+  but are flagged, because the same values entered the EWAS as covariates.
+- The HEpiDISH-CP fractions do not sum to 1 (median `r round(median(s_cp), 2)`,
+  range `r round(min(s_cp), 2)` to `r round(max(s_cp), 2)`): the constrained
+  projection only imposes sum ≤ 1, and the missing mass is signal the references do not
+  explain (most plausibly macrophages, which have no reference). We re-scale to 1 on
+  each comparison scale as described above.
+- `r sum(d$goodquality_sputum1 == "Not good quality", na.rm = TRUE)` samples were graded
+  "Not good quality" by the microscopist.
+
+# Distributions
+
+```{r dist, fig.width=11, fig.height=4.5}
+L %>% filter(method %in% c("HEPI_CP")) %>%
+  pivot_longer(c(measured, predicted), names_to = "source", values_to = "fraction") %>%
+  ggplot(aes(cell, fraction, fill = source)) + geom_boxplot(outlier.size = 0.6) +
+  facet_wrap(~scale, scales = "free_x") + coord_cartesian(ylim = c(0, 1)) +
+  scale_fill_manual(values = c(measured = "#4C72B0", predicted = "#DD8452")) +
+  labs(x = NULL, y = "Fraction", fill = NULL) + theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Agreement statistics
+
+For each cell type and method: Spearman ρ (rank agreement, the relevant property for a
+covariate that should *order* samples correctly), Pearson r, Lin's concordance
+correlation coefficient (CCC, absolute agreement on the identity line) and the mean
+difference predicted − measured (bias).
+
+```{r stats}
+ccc <- function(x, y) { ok <- is.finite(x) & is.finite(y); x <- x[ok]; y <- y[ok]
+  2 * cov(x, y) / (var(x) + var(y) + (mean(x) - mean(y))^2) }
+S <- L %>% group_by(scale, method, cell) %>%
+  summarise(n = sum(is.finite(measured) & is.finite(predicted)),
+            spearman = cor(measured, predicted, method = "spearman", use = "pairwise"),
+            spearman_p = suppressWarnings(cor.test(measured, predicted, method = "spearman", exact = FALSE)$p.value),
+            pearson = cor(measured, predicted, use = "pairwise"),
+            CCC = ccc(measured, predicted),
+            bias = mean(predicted - measured, na.rm = TRUE), .groups = "drop") %>%
+  arrange(scale, cell, desc(spearman))
+write_csv(S, file.path(EXP, "results/exp1_agreement_statistics.csv"))
+kable(S, digits = 3)
+```
+
+```{r heat, fig.width=9, fig.height=4}
+S %>% ggplot(aes(method, cell, fill = spearman)) + geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", spearman)), size = 3.6) +
+  facet_wrap(~scale, scales = "free") +
+  scale_fill_gradient2(low = "#B2182B", mid = "white", high = "#2166AC", limits = c(-1, 1)) +
+  labs(x = NULL, y = NULL, fill = "Spearman ρ")
+```
+
+# Scatter plots (primary method, HEpiDISH-CP)
+
+Dashed line = identity; blue line = loess.
+
+```{r scatter, fig.width=12, fig.height=7}
+L %>% filter(method == "HEPI_CP") %>%
+  ggplot(aes(measured, predicted)) +
+  geom_abline(linetype = "dashed", colour = "grey40") +
+  geom_point(aes(colour = goodquality_sputum1), alpha = 0.7, size = 1.6) +
+  geom_smooth(method = "loess", se = FALSE, colour = "#2166AC", linewidth = 0.8) +
+  facet_wrap(scale ~ cell, scales = "free", ncol = 4) +
+  scale_colour_manual(values = c("Good quality" = "grey25", "Not good quality" = "#D55E00"), na.value = "grey70") +
+  labs(x = "Measured (microscopy)", y = "Predicted (HEpiDISH-CP)", colour = "Slide quality")
+```
+
+## Bland–Altman, leukocyte scale
+
+```{r ba, fig.width=12, fig.height=3.6}
+L %>% filter(method == "HEPI_CP", scale == "Leukocyte scale") %>%
+  mutate(mean_ = (measured + predicted) / 2, diff_ = predicted - measured) %>%
+  group_by(cell) %>% mutate(md = mean(diff_, na.rm = TRUE), sdd = sd(diff_, na.rm = TRUE)) %>%
+  ggplot(aes(mean_, diff_)) + geom_point(alpha = 0.6, size = 1.3) +
+  geom_hline(aes(yintercept = md), colour = "#B2182B") +
+  geom_hline(aes(yintercept = md + 1.96 * sdd), linetype = "dashed", colour = "#B2182B") +
+  geom_hline(aes(yintercept = md - 1.96 * sdd), linetype = "dashed", colour = "#B2182B") +
+  facet_wrap(~cell, nrow = 1, scales = "free") + labs(x = "Mean of measured and predicted", y = "Predicted − measured")
+```
+
+# Which predicted cell tracks which measured cell?
+
+If the algorithm confuses two granulocytes, measured eosinophils would correlate with
+predicted neutrophils, and so on. Cross-correlation, leukocyte scale, HEpiDISH-CP:
+
+```{r cross, fig.width=7, fig.height=5}
+cp <- pred_leuk$HEPI_CP
+X <- cor(as.matrix(meas_leuk[, leuk]), as.matrix(cp[, leuk]), method = "spearman", use = "pairwise")
+as.data.frame(as.table(X)) %>% setNames(c("measured", "predicted", "rho")) %>%
+  ggplot(aes(predicted, measured, fill = rho)) + geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", rho))) +
+  scale_fill_gradient2(low = "#B2182B", mid = "white", high = "#2166AC", limits = c(-1, 1)) +
+  labs(x = "Predicted (HEpiDISH-CP)", y = "Measured (microscopy)", fill = "ρ") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Robustness: slide quality and centre
+
+```{r strata}
+st <- L %>% filter(method == "HEPI_CP", scale == "Leukocyte scale")
+by_q <- st %>% filter(!is.na(goodquality_sputum1)) %>% group_by(cell, goodquality_sputum1) %>%
+  summarise(n = n(), spearman = cor(measured, predicted, method = "spearman", use = "pairwise"), .groups = "drop") %>%
+  pivot_wider(names_from = goodquality_sputum1, values_from = c(n, spearman))
+by_c <- st %>% group_by(cell, centre_name) %>%
+  summarise(n = n(), spearman = cor(measured, predicted, method = "spearman", use = "pairwise"), .groups = "drop") %>%
+  dplyr::select(-n) %>% pivot_wider(names_from = centre_name, values_from = spearman)
+kable(by_q, digits = 2, caption = "Spearman ρ by slide quality (leukocyte scale, HEpiDISH-CP)")
+kable(by_c, digits = 2, caption = "Spearman ρ by centre (leukocyte scale, HEpiDISH-CP)")
+```
+
+```{r eos-detect}
+eos_hi <- meas_leuk$Eosinophils >= 0.03
+auc <- function(score, lab) { ok <- is.finite(score) & !is.na(lab); s <- score[ok]; l <- lab[ok]
+  r <- rank(s); (sum(r[l]) - sum(l) * (sum(l) + 1) / 2) / (sum(l) * sum(!l)) }
+eos_auc <- auc(pred_leuk$HEPI_CP$Eosinophils, eos_hi)
+neu_hi <- meas_leuk$Neutrophils >= 0.61
+neu_auc <- auc(pred_leuk$HEPI_CP$Neutrophils, neu_hi)
+```
+
+**Clinical classification.** The sputum inflammatory phenotypes use thresholds on
+microscopy (eosinophilic ≥ 3 % eosinophils; neutrophilic ≥ 61 % neutrophils). The
+predicted fraction discriminates eosinophilic samples with AUC =
+`r round(eos_auc, 2)` and neutrophilic samples with AUC = `r round(neu_auc, 2)`.
+
+# Interpretation
+
+```{r interp-numbers, include=FALSE}
+g <- function(sc, m, cl, col = "spearman") S %>% filter(scale == sc, method == m, cell == cl) %>% pull(col) %>% round(2)
+```
+
+**1. Agreement is moderate, not interchangeable.** For the three leukocyte types that
+dominate sputum, the predicted fractions rank samples in the same order as microscopy
+only moderately: Spearman ρ = `r g("Leukocyte scale","HEPI_CP","Neutrophils")` for
+neutrophils, `r g("Leukocyte scale","HEPI_CP","Monocytes/macrophages")` for
+monocytes/macrophages and `r g("Leukocyte scale","HEPI_CP","Eosinophils")` for
+eosinophils (all p < 10⁻¹¹, n = 182). A ρ near 0.5 means the two measurements share
+roughly a quarter of their rank variance: they capture the same biology, but one is not a
+substitute for the other at the individual-sample level.
+
+**2. Lymphocytes and epithelium are essentially not recovered.** Lymphocytes are rare
+in sputum (median 0.25 % by microscopy) and the summed B + NK + CD4T + CD8T prediction
+barely tracks them (ρ = `r g("Leukocyte scale","HEPI_CP","Lymphocytes")`, CCC ≈ 0.03);
+the algorithm systematically assigns several percent to lymphocytes where microscopy sees
+almost none. The epithelial fraction agrees weakly (ρ =
+`r g("Whole-sample scale","HEPI_CP","Epithelial")`), partly because microscopy counts
+*squamous* (oral/upper-airway) cells, which are a very different cell from the
+bronchial/breast epithelium in the EpiDISH reference, and partly because `r nrow(bad)`
+slides (`r sum(bad$centre_name == "New Zealand")` from New Zealand) have missing or
+internally inconsistent counts, mostly a recorded total smaller than the non-squamous count
+(table of data checks), so their whole-sample fractions are unreliable.
+
+**3. The reference choice barely matters for leukocytes, and matters a lot for
+epithelium.** HEpiDISH-CP, HEpiDISH-RPC and the classic Houseman blood reference give
+almost identical leukocyte correlations (differences ≤ 0.05 in ρ): the blood-cell
+reference profiles drive all three. The meffil saliva reference fails in sputum: it
+assigns essentially every sample to the immune compartment (its "large/epithelial"
+fraction is < 1 % in 181 of 183 samples), so it carries no information on epithelial
+content (ρ = `r g("Whole-sample scale","SALIVA_HS","Epithelial")`).
+
+**4. Macrophages are the main blind spot.** The predicted fractions sum to only ~0.79,
+and the predicted "Mono" is systematically lower than the measured
+monocytes/macrophages (negative bias, CCC = `r g("Leukocyte scale","HEPI_CP","Monocytes/macrophages","CCC")`).
+Alveolar macrophages, the most abundant non-squamous cell in sputum, have no reference
+profile, so the algorithm spreads their signal between Mono, the unexplained remainder
+and other leukocytes. This is a structural limitation of every currently available
+reference, not of the samples.
+
+**5. The granulocytes are separated, not confused.** The cross-correlation matrix shows
+that measured eosinophils correlate positively with predicted eosinophils (ρ ≈ 0.53) and
+negatively with predicted neutrophils (ρ ≈ −0.32), and vice versa. So the algorithm does
+distinguish eosinophilic from neutrophilic sputum; the classification AUCs (0.77 for
+eosinophilic, 0.83 for neutrophilic) confirm that the predicted fractions carry most of the
+clinically relevant inflammatory signal.
+
+**6. Slide quality and centre.** Agreement holds in good-quality slides (ρ ≈ 0.50 to 0.54
+for neutrophils, macrophages and eosinophils) and collapses for neutrophils and
+macrophages in the 12 "not good quality" slides (ρ ≈ 0.04 and 0.09), as expected if those
+counts are noisy. Agreement varies by centre (neutrophils: ρ = 0.23 in Brazil to 0.59 in
+Uganda), so part of the discrepancy is between-centre measurement practice.
+
+**Bottom line for the paper.** Microscopy and methylation-based deconvolution measure
+related but not identical things in sputum. Microscopy is the direct measurement of the
+cells (including macrophages, which no reference can model), whereas the predicted
+fractions reflect the cells as "seen" by the methylome and are free of slide-reading
+error. Neither is a gold standard; this motivates Experiment 2, which checks whether the
+EWAS findings depend on which one is used for adjustment.
+
+# Session
+
+```{r session}
+cat("Blood/saliva references:", readLines(file.path(EXP, "results/blood_reference_used.txt")), sep = "\n")
+sessionInfo()
+```

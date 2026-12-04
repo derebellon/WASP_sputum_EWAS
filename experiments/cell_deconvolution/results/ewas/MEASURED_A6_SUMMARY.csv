@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,sva,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+MEASURED,A6,df_B7_atopy_GLOBAL,183,135,48,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,TRUE,12,864152,1,1,1,1.5384877865935263

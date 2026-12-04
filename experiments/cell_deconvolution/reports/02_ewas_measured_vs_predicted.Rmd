@@ -1,0 +1,211 @@
+---
+title: "Experiment 2. EWAS adjusted for measured vs DNAm-predicted sputum cell composition"
+subtitle: "WASP sputum EWAS, complementary experiment (cell deconvolution)"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: hide
+    self_contained: true
+    theme: flatly
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.align = "center", dpi = 110)
+knitr::opts_knit$set(root.dir = normalizePath("../../.."))
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(readr); library(ggplot2); library(knitr); library(data.table); library(patchwork)
+})
+theme_set(theme_bw(base_size = 12))
+```
+
+```{r load}
+EXP <- "experiments/cell_deconvolution"; CMP <- file.path(EXP, "results/compare")
+S   <- read_csv(file.path(CMP, "compare_summary.csv"), show_col_types = FALSE)
+P   <- read_csv(file.path(CMP, "compare_pairwise.csv"), show_col_types = FALSE)
+REP <- read_csv(file.path(CMP, "compare_reproduction.csv"), show_col_types = FALSE)
+CM  <- read_csv(file.path(CMP, "compare_cellmarker.csv"), show_col_types = FALSE)
+KN  <- read_csv(file.path(CMP, "compare_known_genes.csv"), show_col_types = FALSE)
+TOP <- read_csv(file.path(CMP, "compare_top_genes.csv"), show_col_types = FALSE)
+HL  <- fread(file.path(CMP, "compare_hits_long.csv.gz"))
+lab <- c(A1 = "A1 Asthma vs controls", A2 = "A2 Atopic asthma vs atopic controls",
+  A3 = "A3 Non-atopic asthma vs non-atopic controls", A4 = "A4 Atopy among controls",
+  A5 = "A5 Atopy within asthma", A6 = "A6 Atopy overall", A7 = "A7 Severe vs mild asthma",
+  A8 = "A8 Severe vs mild atopic asthma", A9 = "A9 C1 severe atopic vs rest",
+  A10 = "A10 C2 severe non-atopic vs rest", A11 = "A11 C3 mild atopic vs rest",
+  A12 = "A12 C4 non-atopic controls vs rest", A13 = "A13 C5 mild non-atopic vs rest",
+  A14 = "A14 C6 atopic controls vs rest")
+ord <- paste0("A", 1:14)
+arm_cols <- c(MEASURED = "#4C72B0", PREDICTED = "#DD8452", NONE = "grey55")
+```
+
+# Question and design
+
+Does the EWAS give the same answer if sputum cell composition is adjusted with
+DNA-methylation **predicted** fractions instead of the **microscopy counts** used in the
+paper? And which adjustment is more trustworthy?
+
+All 14 pre-specified contrasts were re-run three times with the model of the primary
+analysis (`meffil.ewas`, surrogate variable analysis, seed 12345, sex + age), changing
+only the cell terms (script `scripts/02_ewas_cell_adjustment.R`):
+
+| Arm | Cell covariates |
+|---|---|
+| **MEASURED** | microscopy ratios: neutrophils, lymphocytes, monocytes/macrophages, eosinophils, squamous cells (as in the paper) |
+| **PREDICTED** | HEpiDISH Houseman-CP fractions mapped to the same five groups: Neutro, B+NK+CD4T+CD8T, Mono, Eos, Epi (Experiment 1) |
+| **NONE** | no cell adjustment, reference for how much any cell adjustment matters |
+
+The three arms use **exactly the same samples** in each contrast (complete cases on the
+measured counts), so any difference is due to the cell covariates alone. A hit is defined
+as in the paper: FDR < 0.05 and |Δβ| > 0.01.
+
+**How we judge reliability** (there is no ground truth, so we use several indirect
+criteria):
+
+1. *Genomic inflation (λ).* Residual confounding by cell composition inflates test
+   statistics across the genome. A better cell adjustment should give λ closer to 1.
+2. *Cell-marker content of the hits.* For every CpG we computed its correlation with each
+   measured and predicted cell fraction; CpGs with |r| > 0.5 are "cell-marker" CpGs. A
+   signature dominated by them is likely tracking cell composition rather than disease.
+3. *Stability.* How many hits survive the change of adjustment, with the same direction.
+4. *Biological relevance.* Overlap with a curated panel of asthma / type-2 airway
+   inflammation genes, and KEGG/GO enrichment of the top 200 CpGs (same rule as the
+   paper's step 06).
+
+# Reproduction of the published EWAS
+
+The MEASURED arm is a re-run of the published analysis and should reproduce it.
+
+```{r repro}
+kable(REP %>% mutate(contrast = lab[code]) %>% dplyr::select(contrast, everything(), -code), digits = 3,
+      caption = "MEASURED arm vs published results/04_ewas (r over all CpGs)")
+```
+
+# Number of findings and genomic inflation
+
+```{r summary-table}
+St <- S %>% mutate(contrast = factor(lab[code], levels = lab[ord])) %>%
+  dplyr::select(contrast, arm, n, n_case, n_ref, n_sv, lambda, n_fdr05, n_hits, n_bonf) %>%
+  arrange(contrast, factor(arm, levels = names(arm_cols)))
+kable(St, digits = 2, caption = "Per arm and contrast")
+```
+
+```{r hits-plot, fig.width=11, fig.height=5}
+p1 <- S %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols))) %>%
+  ggplot(aes(contrast, n_hits + 1, fill = arm)) + geom_col(position = "dodge") + scale_y_log10() +
+  scale_fill_manual(values = arm_cols) + labs(x = NULL, y = "Hits + 1 (log scale)", fill = NULL)
+p2 <- S %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols))) %>%
+  ggplot(aes(contrast, lambda, colour = arm, group = arm)) + geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_point(size = 2.6, position = position_dodge(width = 0.5)) +
+  scale_colour_manual(values = arm_cols) + labs(x = NULL, y = expression(lambda[GC]), colour = NULL)
+p1 / p2 + patchwork::plot_layout(guides = "collect")
+```
+
+# Agreement between arms
+
+```{r pairwise}
+Pt <- P %>% mutate(contrast = factor(lab[code], levels = lab[ord]), pair = paste(arm_a, "vs", arm_b)) %>%
+  dplyr::select(contrast, pair, r_t_all, n_hits_a, n_hits_b, n_shared, jaccard,
+                pct_a_replicated_in_b, pct_a_nominal_in_b, sign_concord_union, top1000_overlap) %>%
+  arrange(contrast, pair)
+kable(Pt, digits = 2, caption = "r_t_all: correlation of t-statistics over all CpGs. pct_a_nominal_in_b: % of A's hits with p<0.05 and same sign in B. top1000_overlap: shared CpGs among each arm's 1000 most significant.")
+```
+
+```{r pairwise-plot, fig.width=11, fig.height=4.5}
+P %>% mutate(contrast = factor(code, levels = ord), pair = paste(arm_a, "vs", arm_b)) %>%
+  ggplot(aes(contrast, r_t_all, colour = pair, group = pair)) + geom_point(size = 2.5) + geom_line(alpha = 0.5) +
+  labs(x = NULL, y = "Correlation of t-statistics (all CpGs)", colour = NULL) + ylim(0, 1)
+```
+
+## Direction of effects among MEASURED hits
+
+```{r scatter-beta, fig.width=12, fig.height=8}
+key <- c("A1", "A2", "A7", "A8", "A9", "A10")
+EW <- file.path(EXP, "results/ewas")
+dd <- rbindlist(lapply(key, function(k) {
+  m <- fread(file.path(EW, paste0("MEASURED_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
+  q <- fread(file.path(EW, paste0("PREDICTED_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
+  x <- merge(m, q, by = "probeID", suffixes = c(".meas", ".pred"))
+  x <- x[(fdr.meas < 0.05 & abs(beta.meas) > 0.01) | (fdr.pred < 0.05 & abs(beta.pred) > 0.01)]
+  x[, status := fifelse(fdr.meas < 0.05 & abs(beta.meas) > 0.01 & fdr.pred < 0.05 & abs(beta.pred) > 0.01, "both",
+                 fifelse(fdr.meas < 0.05 & abs(beta.meas) > 0.01, "MEASURED only", "PREDICTED only"))]
+  x[, code := lab[k]]
+}))
+if (nrow(dd)) ggplot(dd, aes(beta.meas, beta.pred, colour = status)) + geom_abline(linetype = "dashed") +
+  geom_hline(yintercept = 0, colour = "grey80") + geom_vline(xintercept = 0, colour = "grey80") +
+  geom_point(alpha = 0.5, size = 0.8) + facet_wrap(~code, scales = "free") +
+  scale_colour_manual(values = c(both = "black", `MEASURED only` = "#4C72B0", `PREDICTED only` = "#DD8452")) +
+  labs(x = "Δβ adjusted for measured cells", y = "Δβ adjusted for predicted cells", colour = NULL) +
+  guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1)))
+```
+
+# Are the hits cell-composition signal?
+
+```{r cellmarker}
+cmk <- CM %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols)))
+kable(cmk %>% mutate(contrast = lab[as.character(contrast)]) %>% dplyr::select(contrast, arm, n_hits, pct_cellmarker, pct_cellmarker_top200) %>% arrange(contrast, arm),
+      digits = 1, caption = "% of hits (and of the top-200 CpGs used for enrichment) that are cell-marker CpGs (|r| > 0.5 with any measured or predicted cell fraction)")
+```
+
+```{r cellmarker-plot, fig.width=11, fig.height=4}
+ggplot(cmk, aes(contrast, pct_cellmarker_top200, fill = arm)) + geom_col(position = "dodge") +
+  scale_fill_manual(values = arm_cols) + labs(x = NULL, y = "% cell-marker CpGs in top 200", fill = NULL)
+```
+
+# Biological relevance
+
+## Curated asthma / type-2 airway panel
+
+The panel (`results/compare/known_gene_panel.txt`, `r length(readLines(file.path(CMP, "known_gene_panel.txt")))`
+genes) covers the airway epithelial type-2 signature (POSTN, CLCA1, SERPINB2, CST1, CCL26,
+ALOX15, NOS2, CDH26), type-2 cytokines and receptors, eosinophil and mast-cell genes,
+prostaglandin/leukotriene pathway genes, mucins, the 17q21 asthma locus and
+neutrophil-activation genes.
+
+```{r known}
+kable(KN %>% mutate(contrast = factor(lab[code], levels = lab[ord])) %>%
+        dplyr::select(contrast, arm, n_hit_genes, n_known_in_hits, known_in_hits, n_known_in_top200, known_in_top200) %>%
+        arrange(contrast, factor(arm, levels = names(arm_cols))),
+      caption = "Genes of the curated panel annotated to the hits and to the top 200 CpGs")
+```
+
+## Top CpGs of the key contrasts
+
+```{r top}
+for (k in key) {
+  tt <- TOP %>% filter(code == k, rank <= 15) %>% mutate(lbl = ifelse(is.na(gene), probeID, paste0(probeID, " (", gene, ")"))) %>%
+    dplyr::select(arm, rank, lbl) %>% pivot_wider(names_from = arm, values_from = lbl)
+  print(kable(tt, caption = paste("Top 15 CpGs by p-value:", lab[k])))
+}
+```
+
+## KEGG / GO enrichment of the top 200 CpGs
+
+```{r enrich}
+ENR <- file.path(CMP, "enrichment")
+en <- rbindlist(lapply(list.files(ENR, "csv$", full.names = TRUE), function(f) {
+  x <- fread(f); p <- strsplit(sub("^enrich_", "", sub("\\.csv$", "", basename(f))), "_")[[1]]
+  x[, `:=`(arm = p[1], code = p[2], collection = p[3])]
+  x[, term := if ("Description" %in% names(x)) Description else TERM]
+  x[, .(arm, code, collection, term, N, DE, P.DE, FDR)]
+}), fill = TRUE)
+fwrite(en, file.path(CMP, "enrichment_all_arms.csv"))
+ens <- en[FDR < 0.05, .(n_terms_FDR05 = .N, top_terms = paste(head(term[order(P.DE)], 5), collapse = "; ")), by = .(code, collection, arm)]
+kable(ens[order(match(code, ord), collection, arm)], caption = "Terms at FDR < 0.05 (top 5 by p)")
+en_top <- en[code %in% key, .SD[order(P.DE)][1:5], by = .(code, collection, arm)]
+kable(en_top[, .(code, collection, arm, term, DE, P.DE = signif(P.DE, 2), FDR = signif(FDR, 2))],
+      caption = "Top 5 terms per arm, key contrasts (nominal and FDR p-values)")
+```
+
+# Interpretation and recommendation
+
+INTERPRETATION_PLACEHOLDER
+
+# Session
+
+```{r session}
+sessionInfo()
+```
