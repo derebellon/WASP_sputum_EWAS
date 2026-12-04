@@ -35,7 +35,7 @@ cols  <- c("Down GW"="#84D2F6","Down strong"="#6BAED6","Down medium"="#2C7FB8",
 sizes <- c("Down GW"=1.2,"Down strong"=1.0,"Down medium"=0.7,"Not Sig"=0.3,
            "Up medium"=0.7,"Up strong"=1.0,"Up GW"=1.2)
 
-make_volcano <- function(csv, title) {
+make_volcano <- function(csv, title, force_probes = character(0)) {
   res <- read_csv(csv, show_col_types = FALSE)
   res <- res %>% mutate(across(any_of(c("beta","p","log10p","fdr")), as.numeric)) %>%
     filter(is.finite(beta), is.finite(log10p), is.finite(fdr))
@@ -72,14 +72,27 @@ make_volcano <- function(csv, title) {
           legend.title = element_text(size = 14, face = "bold"),
           legend.text  = element_text(size = 13))
 
-  ## Hybrid labels, split so gene symbols are italic and CpG ids stay upright.
+  ## Hybrid labels. The top-8 per direction by (FDR, effect size) correspond to
+  ## the top loci listed in Table S3. In addition, `force_probes` (a named vector
+  ## probeID -> display label) force-labels a curated set of CpGs even when they
+  ## fall below the top-8: here, genes that are pathophysiologically relevant to
+  ## asthma and/or concordant with previously published asthma EWAS (Table 3).
+  ## Labelling by probeID avoids annotation gaps in the EWAS gene column (e.g.
+  ## RNASE2 at cg18368116 is left unannotated there but is a genuine C1 DMP).
   lab <- bind_rows(
     res %>% filter(category != "Not Sig", beta >  0.01) %>% arrange(fdr, desc(abs(beta))) %>% slice_head(n = 8),
     res %>% filter(category != "Not Sig", beta < -0.01) %>% arrange(fdr, desc(abs(beta))) %>% slice_head(n = 8))
+  if (length(force_probes)) {
+    fp <- res %>% filter(probeID %in% names(force_probes))
+    if (nrow(fp)) {
+      fp$label_txt <- unname(force_probes[fp$probeID])
+      lab <- bind_rows(fp, lab) %>% distinct(probeID, .keep_all = TRUE)  # forced labels take precedence
+    }
+  }
   if (nrow(lab)) {
-    ## One repel layer (so gene and CpG labels repel each other), fontface mapped per
-    ## label; show.legend = FALSE keeps the "a" glyph out of the shared legend.
-    lab$face <- ifelse(!is.na(lab$gene) & lab$gene != "", "bold.italic", "bold")
+    ## One repel layer so gene and CpG labels repel each other. Gene symbols
+    ## (anything that is not a CpG identifier) are italic; CpG ids stay upright.
+    lab$face <- ifelse(grepl("^cg[0-9]", lab$label_txt), "bold", "bold.italic")
     p <- p + geom_label_repel(data = lab,
                               aes(x = beta, y = log10p, label = label_txt, fontface = face),
                               size = 4.6, label.size = 0.3, box.padding = 0.5, point.padding = 0.5,
@@ -102,11 +115,21 @@ ggsave(file.path(PAPER_FIG_DIR, "Figure3_asthma_status_domainA.png"),
        fig3, width = 18, height = 13, dpi = 300, bg = "white")
 
 ## ---- Figure 4: Domain D (C1 vs rest, C2 vs rest) ----------------------------
-p_C1 <- make_volcano(f("EWAS_A9_phenotype_signature_C1_vs_rest.csv"),  "Severe atopic asthma (C1) versus all other participants")
-p_C2 <- make_volcano(f("EWAS_A10_phenotype_signature_C2_vs_rest.csv"), "Severe non-atopic asthma (C2) versus all other participants")
+## C1: force-label the eosinophil-granule / asthma loci concordant with the Reese
+## childhood-asthma meta-analysis (Table 3); marked with an asterisk.
+C1_FORCE <- c(cg02970679 = "EPX*", cg15700636 = "PRG2*", cg18368116 = "RNASE2*",
+              cg14084609 = "EVL*", cg13054523 = "METRNL*")
+## C2 had no concordance with published EWAS; force-label the pathophysiologically
+## relevant, large-effect loci highlighted in the text (no asterisk).
+C2_FORCE <- c(cg16434774 = "PDE4B", cg08571639 = "LRRFIP1")
+p_C1 <- make_volcano(f("EWAS_A9_phenotype_signature_C1_vs_rest.csv"),  "Severe atopic asthma (C1) versus all other participants", force_probes = C1_FORCE)
+p_C2 <- make_volcano(f("EWAS_A10_phenotype_signature_C2_vs_rest.csv"), "Severe non-atopic asthma (C2) versus all other participants", force_probes = C2_FORCE)
 fig4 <- (p_C1 + p_C2) +
-  plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") &
-  theme(plot.tag = element_text(size = 24, face = "bold"))
+  plot_layout(guides = "collect") +
+  plot_annotation(tag_levels = "A",
+                  caption = "Gene symbols in italics. *CpG concordant with previously reported childhood asthma EWAS (Table 3).") &
+  theme(plot.tag = element_text(size = 24, face = "bold"),
+        plot.caption = element_text(size = 12, hjust = 0))
 ggsave(file.path(PAPER_FIG_DIR, "Figure4_severe_asthma_phenotypes.png"),
        fig4, width = 18, height = 7.5, dpi = 300, bg = "white")
 
