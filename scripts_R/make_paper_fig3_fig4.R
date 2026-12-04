@@ -133,4 +133,45 @@ fig4 <- (p_C1 + p_C2) +
 ggsave(file.path(PAPER_FIG_DIR, "Figure4_severe_asthma_phenotypes.png"),
        fig4, width = 18, height = 7.5, dpi = 300, bg = "white")
 
-cat("[ok] Figure 3 and Figure 4 written to", PAPER_FIG_DIR, "\n")
+## ---- Supplementary volcano figures (same make_volcano style as Fig 3/4) -----
+## S3 atopy (B5/B6/B7 = A4/A5/A6), S4 severity (A7/A8), S5 one-vs-rest C3/C4/C5
+## (A11/A12/A13), S10 C6 vs rest (A14). No forced/asterisk labels here. Panels
+## skip gracefully if a result file is missing. S6 (sputum inflammatory
+## phenotypes) lives in the complementary cell-unadjusted arm; render it with the
+## same make_volcano() from its own per-CpG files (see the HPC task note).
+make_supp <- function(outfile, specs, layout, width, height) {
+  ps <- lapply(specs, function(s) {
+    path <- f(s$csv)
+    if (!file.exists(path)) { cat("[skip]", s$csv, "not found\n"); return(NULL) }
+    make_volcano(path, s$title)
+  })
+  ps <- Filter(Negate(is.null), ps)
+  if (!length(ps)) { cat("[skip]", outfile, "- no panels available\n"); return(invisible(NULL)) }
+  g <- if (layout == "single") ps[[1]]
+       else if (layout == "row2" && length(ps) >= 2) ps[[1]] + ps[[2]]
+       else if (layout == "row3" && length(ps) >= 3) (ps[[1]] + ps[[2]]) / ps[[3]]
+       else Reduce(`+`, ps)
+  g <- g + plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") &
+       theme(plot.tag = element_text(size = 24, face = "bold"))
+  ggsave(file.path(PAPER_FIG_DIR, outfile), g, width = width, height = height, dpi = 300, bg = "white")
+  cat("[ok]", outfile, "\n")
+}
+
+make_supp("FigureS3_atopy.png", list(
+  list(csv = "EWAS_A4_atopy_CONTROLS_C6_vs_C4.csv", title = "Atopy among non-asthmatic participants (C6 vs C4)"),
+  list(csv = "EWAS_A5_atopy_IN_ASTHMA.csv",         title = "Atopy within asthma"),
+  list(csv = "EWAS_A6_atopy_GLOBAL.csv",            title = "Atopy overall")), "row3", 18, 13)
+
+make_supp("FigureS4_severity.png", list(
+  list(csv = "EWAS_A7_severity_INDEPENDENT.csv",     title = "Severe or uncontrolled versus mild or well-controlled asthma"),
+  list(csv = "EWAS_A8_severity_ATOPIC_C1_vs_C3.csv", title = "Severe versus mild atopic asthma")), "row2", 18, 7.5)
+
+make_supp("FigureS5_phenotype.png", list(
+  list(csv = "EWAS_A11_phenotype_signature_C3_vs_rest.csv", title = "Mild atopic asthma (C3) versus all other participants"),
+  list(csv = "EWAS_A12_phenotype_signature_C4_vs_rest.csv", title = "Non-atopic controls (C4) versus all other participants"),
+  list(csv = "EWAS_A13_phenotype_signature_C5_vs_rest.csv", title = "Mild non-atopic asthma (C5) versus all other participants")), "row3", 18, 13)
+
+make_supp("FigureS10_C6.png", list(
+  list(csv = "EWAS_A14_phenotype_signature_C6_vs_rest.csv", title = "Atopic controls (C6) versus all other participants")), "single", 10, 8)
+
+cat("[ok] Figures 3, 4 and supplementary volcanoes (S3, S4, S5, S10) written to", PAPER_FIG_DIR, "\n")
