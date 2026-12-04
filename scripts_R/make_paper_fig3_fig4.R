@@ -110,11 +110,13 @@ f <- function(stem) file.path(EWAS_TAB_DIR, stem)
 p_A1 <- make_volcano(f("EWAS_A1_asthma_GLOBAL_vs_CONTROLS.csv"),            "Asthma versus non-asthmatic controls")
 p_A2 <- make_volcano(f("EWAS_A2_asthma_ATOPIC_vs_Control_Atopic.csv"),     "Atopic asthma versus atopic controls")
 p_A3 <- make_volcano(f("EWAS_A3_asthma_NONATOPIC_vs_Control_NonAtopic.csv"),"Non-atopic asthma versus non-atopic controls")
-fig3 <- (p_A1 + p_A2) / p_A3 +
-  plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") &
+## Figure 3 layout: panel A (global asthma, the informative one) large on top,
+## the two near-null atopy-stratified panels (B, C) small underneath.
+fig3 <- p_A1 / (p_A2 + p_A3) +
+  plot_layout(guides = "collect", heights = c(1.9, 1)) + plot_annotation(tag_levels = "A") &
   theme(plot.tag = element_text(size = 24, face = "bold"))
 ggsave(file.path(PAPER_FIG_DIR, "Figure3_asthma_status_domainA.png"),
-       fig3, width = 18, height = 13, dpi = 300, bg = "white")
+       fig3, width = 15, height = 13, dpi = 300, bg = "white")
 
 ## ---- Figure 4: Domain D (C1 vs rest, C2 vs rest) ----------------------------
 ## C1: force-label the eosinophil-granule / asthma loci concordant with the Reese
