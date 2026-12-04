@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE_SVA,A7,df_A7_severity_INDEPENDENT,151,31,120,sex+age,sva,9,864152,0,0,0,0.9317936598935705

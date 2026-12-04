@@ -1,2 +1,2 @@
-arm,code,contrast,n,n_case,n_ref,covariates,sva,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
-MEASURED,A3,df_A3_asthma_NONATOPIC_vs_Control_NonAtopic,48,39,9,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,TRUE,5,864152,1,1,1,0.8960687773000524
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+MEASURED,A3,df_A3_asthma_NONATOPIC_vs_Control_NonAtopic,48,39,9,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,all,0,864152,1,1,1,0.8960687773000524

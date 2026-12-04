@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+PREDICTED,A2,df_A2_asthma_ATOPIC_vs_Control_Atopic,135,112,23,sex+age+pred_neutro+pred_lymph+pred_mono+pred_eos+pred_epi,all,0,864152,0,0,0,1.0306406498283756

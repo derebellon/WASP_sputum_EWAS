@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE,A14,df_A14_phenotype_signature_C6_vs_rest,183,23,160,sex+age,all,0,864152,0,0,0,1.1492057173291113

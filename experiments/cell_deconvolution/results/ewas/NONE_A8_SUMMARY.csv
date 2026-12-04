@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE,A8,df_A8_severity_ATOPIC_C1_vs_C3,112,18,94,sex+age,all,0,864152,0,0,0,1.5465395969306917

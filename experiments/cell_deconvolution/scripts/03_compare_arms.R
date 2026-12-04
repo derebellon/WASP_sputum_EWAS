@@ -1,5 +1,6 @@
 ## =============================================================================
-## Complementary experiment 2 (comparison step): MEASURED vs PREDICTED vs NONE.
+## Complementary experiment 2 (comparison step): MEASURED vs PREDICTED vs NONE,
+## each without SVs in the model (as published) and with SVs (<ARM>_SVA).
 ## Reads the 42 per-arm EWAS tables written by 02_ewas_cell_adjustment.R and writes
 ## compact comparison tables used by reports/02_ewas_measured_vs_predicted.Rmd:
 ##   compare_summary.csv          one row per arm x contrast (hits, lambda, ...)
@@ -9,7 +10,7 @@
 ##   compare_hits_long.csv.gz     every hit (FDR<0.05 & |beta|>0.01) per arm x contrast
 ##   compare_cellmarker.csv       share of hits that are cell-composition marker CpGs
 ##   compare_known_genes.csv      hits in a curated asthma / type-2 airway gene panel
-##   enrich_<arm>_<code>_{KEGG,GO}.csv  gometh on the top-200 CpGs (same rule as step 06)
+##   (enrichment: see 04_enrichment.R)
 ## Run on a compute node: scripts/run_03_compare.sh
 ## =============================================================================
 suppressPackageStartupMessages({
@@ -20,7 +21,7 @@ EXP  <- "experiments/cell_deconvolution"
 EW   <- file.path(EXP, "results", "ewas")
 OUT  <- file.path(EXP, "results", "compare"); dir.create(OUT, showWarnings = FALSE, recursive = TRUE)
 ENR  <- file.path(OUT, "enrichment");          dir.create(ENR, showWarnings = FALSE)
-arms <- c("MEASURED", "PREDICTED", "NONE")
+arms <- c("MEASURED", "PREDICTED", "NONE", "MEASURED_SVA", "PREDICTED_SVA", "NONE_SVA")
 codes <- paste0("A", 1:14)
 orig_stem <- c(A1 = "A1_asthma_GLOBAL_vs_CONTROLS", A2 = "A2_asthma_ATOPIC_vs_Control_Atopic",
   A3 = "A3_asthma_NONATOPIC_vs_Control_NonAtopic", A4 = "A4_atopy_CONTROLS_C6_vs_C4",
@@ -29,6 +30,7 @@ orig_stem <- c(A1 = "A1_asthma_GLOBAL_vs_CONTROLS", A2 = "A2_asthma_ATOPIC_vs_Co
   A10 = "A10_phenotype_signature_C2_vs_rest", A11 = "A11_phenotype_signature_C3_vs_rest",
   A12 = "A12_phenotype_signature_C4_vs_rest", A13 = "A13_phenotype_signature_C5_vs_rest",
   A14 = "A14_phenotype_signature_C6_vs_rest")
+KEGG <- readRDS(file.path(EXP, "results", "kegg_hsa_snapshot.rds"))   # fetched on the login node
 is_hit <- function(r) r$fdr < 0.05 & abs(r$beta) > 0.01
 
 rd <- function(arm, code) fread(file.path(EW, paste0(arm, "_", code, ".csv.gz")),
@@ -71,7 +73,6 @@ known <- c("POSTN","CLCA1","SERPINB2","CST1","CST2","CST4","CCL26","CCL11","CCL2
 S <- list(); P <- list(); TOP <- list(); HL <- list(); CM <- list(); KN <- list(); REP <- list()
 for (code in codes) {
   r <- setNames(lapply(arms, rd, code = code), arms)
-  ok_arms <- arms[file.exists(file.path(EW, paste0(arms, "_", code, ".csv.gz")))]
   for (a in arms) {
     x <- r[[a]]; h <- x[is_hit(x)]
     HL[[paste(a, code)]] <- h[, .(arm = a, code, probeID, beta, p, fdr, gene)]
@@ -85,17 +86,12 @@ for (code in codes) {
       known_in_hits = paste(sort(intersect(hg, known)), collapse = ", "), n_known_in_hits = length(intersect(hg, known)),
       known_in_top200 = paste(sort(intersect(t200g, known)), collapse = ", "), n_known_in_top200 = length(intersect(t200g, known)))
 
-    ## enrichment, same candidate rule as scripts_R/06 (top 200 by FDR among |beta|>0.01)
-    cand <- x[abs(beta) > 0.01][order(fdr, -abs(beta))]$probeID[1:200]
-    for (coll in c("KEGG", "GO")) {
-      e <- tryCatch(topGSA(gometh(sig.cpg = cand, all.cpg = x$probeID, collection = coll,
-                                  array.type = "EPIC", sig.genes = TRUE), number = Inf),
-                    error = function(e) NULL)
-      if (!is.null(e)) { e$term_id <- rownames(e); fwrite(e, file.path(ENR, sprintf("enrich_%s_%s_%s.csv", a, code, coll))) }
-    }
+    ## enrichment runs separately in 04_enrichment.R (array), GO is slow
   }
   ## pairwise agreement
-  for (pr in list(c("MEASURED", "PREDICTED"), c("MEASURED", "NONE"), c("PREDICTED", "NONE"))) {
+  for (pr in list(c("MEASURED", "PREDICTED"), c("MEASURED", "NONE"), c("PREDICTED", "NONE"),
+                  c("MEASURED_SVA", "PREDICTED_SVA"), c("MEASURED_SVA", "NONE_SVA"), c("PREDICTED_SVA", "NONE_SVA"),
+                  c("MEASURED", "MEASURED_SVA"), c("PREDICTED", "PREDICTED_SVA"))) {
     a <- r[[pr[1]]]; b <- r[[pr[2]]]; m <- merge(a, b, by = "probeID", suffixes = c(".a", ".b"))
     ha <- m$probeID[is_hit(data.frame(fdr = m$fdr.a, beta = m$beta.a))]
     hb <- m$probeID[is_hit(data.frame(fdr = m$fdr.b, beta = m$beta.b))]

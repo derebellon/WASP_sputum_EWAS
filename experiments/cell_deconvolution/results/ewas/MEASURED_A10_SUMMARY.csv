@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+MEASURED,A10,df_A10_phenotype_signature_C2_vs_rest,183,13,170,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,all,0,864152,33,33,7,1.1038902901824073

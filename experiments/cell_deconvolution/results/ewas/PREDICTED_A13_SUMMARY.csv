@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+PREDICTED,A13,df_A13_phenotype_signature_C5_vs_rest,183,26,157,sex+age+pred_neutro+pred_lymph+pred_mono+pred_eos+pred_epi,all,0,864152,0,0,0,1.0097383819583516

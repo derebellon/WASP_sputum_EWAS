@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+MEASURED_SVA,A4,df_B5_atopy_CONTROLS_C6_vs_C4,32,23,9,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,sva,4,864152,0,0,0,0.9862031296434169

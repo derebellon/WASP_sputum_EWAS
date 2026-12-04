@@ -39,7 +39,12 @@ lab <- c(A1 = "A1 Asthma vs controls", A2 = "A2 Atopic asthma vs atopic controls
   A12 = "A12 C4 non-atopic controls vs rest", A13 = "A13 C5 mild non-atopic vs rest",
   A14 = "A14 C6 atopic controls vs rest")
 ord <- paste0("A", 1:14)
-arm_cols <- c(MEASURED = "#4C72B0", PREDICTED = "#DD8452", NONE = "grey55")
+arm_cols <- c(MEASURED = "#4C72B0", PREDICTED = "#DD8452", NONE = "grey55",
+              MEASURED_SVA = "#1F3F73", PREDICTED_SVA = "#A0522D", NONE_SVA = "grey30")
+split_arm <- function(df) df %>% mutate(cells = sub("_SVA$", "", arm),
+  model = ifelse(grepl("_SVA$", arm), "With SVs (covariates + SVA)", "Without SVs (as published)"),
+  cells = factor(cells, levels = c("MEASURED", "PREDICTED", "NONE")))
+cell_cols <- c(MEASURED = "#4C72B0", PREDICTED = "#DD8452", NONE = "grey55")
 ```
 
 # Question and design
@@ -57,6 +62,14 @@ only the cell terms (script `scripts/02_ewas_cell_adjustment.R`):
 | **MEASURED** | microscopy ratios: neutrophils, lymphocytes, monocytes/macrophages, eosinophils, squamous cells (as in the paper) |
 | **PREDICTED** | HEpiDISH Houseman-CP fractions mapped to the same five groups: Neutro, B+NK+CD4T+CD8T, Mono, Eos, Epi (Experiment 1) |
 | **NONE** | no cell adjustment, reference for how much any cell adjustment matters |
+
+**Two models per arm.** `meffil.ewas()` returns one result table per covariate set:
+`all` (the user covariates only) and `sva` (covariates plus the surrogate variables
+estimated from the data). The published step 04a reads `ew$analyses$all`, so **the
+published EWAS estimated surrogate variables but did not include them in the model**,
+although the README describes the model as adjusted for them. We therefore report every
+arm both ways: `ARM` = without SVs (reproduces the paper) and `ARM_SVA` = with SVs (the
+model the methods describe).
 
 The three arms use **exactly the same samples** in each contrast (complete cases on the
 measured counts), so any difference is due to the cell covariates alone. A hit is defined
@@ -93,15 +106,15 @@ St <- S %>% mutate(contrast = factor(lab[code], levels = lab[ord])) %>%
 kable(St, digits = 2, caption = "Per arm and contrast")
 ```
 
-```{r hits-plot, fig.width=11, fig.height=5}
-p1 <- S %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols))) %>%
-  ggplot(aes(contrast, n_hits + 1, fill = arm)) + geom_col(position = "dodge") + scale_y_log10() +
-  scale_fill_manual(values = arm_cols) + labs(x = NULL, y = "Hits + 1 (log scale)", fill = NULL)
-p2 <- S %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols))) %>%
-  ggplot(aes(contrast, lambda, colour = arm, group = arm)) + geom_hline(yintercept = 1, linetype = "dashed") +
-  geom_point(size = 2.6, position = position_dodge(width = 0.5)) +
-  scale_colour_manual(values = arm_cols) + labs(x = NULL, y = expression(lambda[GC]), colour = NULL)
-p1 / p2 + patchwork::plot_layout(guides = "collect")
+```{r hits-plot, fig.width=12, fig.height=7}
+Sp <- split_arm(S) %>% mutate(contrast = factor(code, levels = ord))
+p1 <- ggplot(Sp, aes(contrast, n_hits + 1, fill = cells)) + geom_col(position = "dodge") + scale_y_log10() +
+  facet_wrap(~model, ncol = 1) + scale_fill_manual(values = cell_cols) +
+  labs(x = NULL, y = "Hits + 1 (log scale)", fill = "Cell adjustment")
+p2 <- ggplot(Sp, aes(contrast, lambda, colour = cells)) + geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_point(size = 2.6, position = position_dodge(width = 0.5)) + facet_wrap(~model, ncol = 1) +
+  scale_colour_manual(values = cell_cols) + labs(x = NULL, y = expression(lambda[GC]), colour = "Cell adjustment")
+p1 | p2
 ```
 
 # Agreement between arms
@@ -117,42 +130,50 @@ kable(Pt, digits = 2, caption = "r_t_all: correlation of t-statistics over all C
 ```{r pairwise-plot, fig.width=11, fig.height=4.5}
 P %>% mutate(contrast = factor(code, levels = ord), pair = paste(arm_a, "vs", arm_b)) %>%
   ggplot(aes(contrast, r_t_all, colour = pair, group = pair)) + geom_point(size = 2.5) + geom_line(alpha = 0.5) +
+  facet_wrap(~ grepl("SVA", pair) & !grepl("^(MEASURED|PREDICTED) vs", pair), labeller = as_labeller(c(`TRUE` = "Both arms with SVs", `FALSE` = "Without SVs, or SVA vs no SVA"))) +
   labs(x = NULL, y = "Correlation of t-statistics (all CpGs)", colour = NULL) + ylim(0, 1)
 ```
 
 ## Direction of effects among MEASURED hits
 
-```{r scatter-beta, fig.width=12, fig.height=8}
+```{r scatter-beta, fig.width=12, fig.height=8, results="asis"}
 key <- c("A1", "A2", "A7", "A8", "A9", "A10")
 EW <- file.path(EXP, "results/ewas")
-dd <- rbindlist(lapply(key, function(k) {
-  m <- fread(file.path(EW, paste0("MEASURED_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
-  q <- fread(file.path(EW, paste0("PREDICTED_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
-  x <- merge(m, q, by = "probeID", suffixes = c(".meas", ".pred"))
-  x <- x[(fdr.meas < 0.05 & abs(beta.meas) > 0.01) | (fdr.pred < 0.05 & abs(beta.pred) > 0.01)]
-  x[, status := fifelse(fdr.meas < 0.05 & abs(beta.meas) > 0.01 & fdr.pred < 0.05 & abs(beta.pred) > 0.01, "both",
-                 fifelse(fdr.meas < 0.05 & abs(beta.meas) > 0.01, "MEASURED only", "PREDICTED only"))]
-  x[, code := lab[k]]
-}))
-if (nrow(dd)) ggplot(dd, aes(beta.meas, beta.pred, colour = status)) + geom_abline(linetype = "dashed") +
-  geom_hline(yintercept = 0, colour = "grey80") + geom_vline(xintercept = 0, colour = "grey80") +
-  geom_point(alpha = 0.5, size = 0.8) + facet_wrap(~code, scales = "free") +
-  scale_colour_manual(values = c(both = "black", `MEASURED only` = "#4C72B0", `PREDICTED only` = "#DD8452")) +
-  labs(x = "Δβ adjusted for measured cells", y = "Δβ adjusted for predicted cells", colour = NULL) +
-  guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1)))
+is_hit_ <- function(f, b) f < 0.05 & abs(b) > 0.01
+for (pair in list(c("MEASURED", "PREDICTED"), c("MEASURED_SVA", "PREDICTED_SVA"))) {
+  dd <- rbindlist(lapply(key, function(k) {
+    m <- fread(file.path(EW, paste0(pair[1], "_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
+    q <- fread(file.path(EW, paste0(pair[2], "_", k, ".csv.gz")), select = c("probeID", "beta", "fdr"))
+    x <- merge(m, q, by = "probeID", suffixes = c(".meas", ".pred"))
+    x <- x[is_hit_(fdr.meas, beta.meas) | is_hit_(fdr.pred, beta.pred)]
+    if (!nrow(x)) return(NULL)
+    x[, status := fifelse(is_hit_(fdr.meas, beta.meas) & is_hit_(fdr.pred, beta.pred), "both",
+                   fifelse(is_hit_(fdr.meas, beta.meas), "measured only", "predicted only"))]
+    x[, code := lab[k]]
+  }))
+  cat("\n\n### ", pair[1], " vs ", pair[2], "\n\n")
+  if (nrow(dd)) print(ggplot(dd, aes(beta.meas, beta.pred, colour = status)) + geom_abline(linetype = "dashed") +
+    geom_hline(yintercept = 0, colour = "grey80") + geom_vline(xintercept = 0, colour = "grey80") +
+    geom_point(alpha = 0.5, size = 0.8) + facet_wrap(~code, scales = "free") +
+    scale_colour_manual(values = c(both = "black", `measured only` = "#4C72B0", `predicted only` = "#DD8452")) +
+    labs(x = "Δβ adjusted for measured cells", y = "Δβ adjusted for predicted cells", colour = NULL,
+         title = paste("Hits in either arm:", pair[1], "vs", pair[2])) +
+    guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1))))
+}
 ```
 
 # Are the hits cell-composition signal?
 
 ```{r cellmarker}
-cmk <- CM %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols)))
+cmk <- CM %>% mutate(contrast = factor(code, levels = ord), arm = factor(arm, levels = names(arm_cols))) %>% split_arm()
 kable(cmk %>% mutate(contrast = lab[as.character(contrast)]) %>% dplyr::select(contrast, arm, n_hits, pct_cellmarker, pct_cellmarker_top200) %>% arrange(contrast, arm),
       digits = 1, caption = "% of hits (and of the top-200 CpGs used for enrichment) that are cell-marker CpGs (|r| > 0.5 with any measured or predicted cell fraction)")
 ```
 
-```{r cellmarker-plot, fig.width=11, fig.height=4}
-ggplot(cmk, aes(contrast, pct_cellmarker_top200, fill = arm)) + geom_col(position = "dodge") +
-  scale_fill_manual(values = arm_cols) + labs(x = NULL, y = "% cell-marker CpGs in top 200", fill = NULL)
+```{r cellmarker-plot, fig.width=11, fig.height=6}
+ggplot(cmk, aes(contrast, pct_cellmarker_top200, fill = cells)) + geom_col(position = "dodge") +
+  facet_wrap(~model, ncol = 1) + scale_fill_manual(values = cell_cols) +
+  labs(x = NULL, y = "% cell-marker CpGs in top 200", fill = "Cell adjustment")
 ```
 
 # Biological relevance
@@ -202,7 +223,98 @@ kable(en_top[, .(code, collection, arm, term, DE, P.DE = signif(P.DE, 2), FDR = 
 
 # Interpretation and recommendation
 
-INTERPRETATION_PLACEHOLDER
+## 1. The published EWAS is reproduced exactly, and it did not use the SVs
+
+The MEASURED arm (no SVs in the model) reproduces `results/04_ewas` exactly: r = 1 for
+effect sizes and p-values in all 14 contrasts, and identical hit lists (A1 23,378; C1
+2,479; C2 33). The published tables therefore come from the covariate-only model
+(`ew$analyses$all`); the surrogate variables were estimated but not used, while the
+README/methods state that the models are adjusted for them.
+
+## 2. Adding the SVs removes the genomic inflation and almost all hits
+
+Without SVs, λ reaches 2.36 (A1), 2.47 (A2), 2.00 (A14), 1.77 (A5) and 1.58 (C1). With
+SVs, λ falls to 0.87–1.17 in all 14 contrasts and in all three cell-adjustment arms. The
+hits fall accordingly: A1 23,378 → 0, C1 2,479 → 0, C2 33 → 9. The genome-wide correlation
+of t-statistics between the published model and the same model with SVs is only 0.40 for A1
+and 0.57 for C1, and only 27 % (A1) and 21 % (C1) of the published hits are even nominally
+significant with the same sign once SVs are added. In other words, most of the published
+A1 and C1 signal is not stable to the adjustment the methods describe.
+
+## 3. Why the C1 and A1 signals disappear: they have different causes
+
+* **C1 (severe atopic) is cell composition.** 88.5 % of the published C1 hits (93.5 % of
+  the top 200) are cell-marker CpGs, i.e. CpGs whose methylation tracks the sputum cell
+  fractions (|r| > 0.5 with a measured or predicted fraction). The genes that made C1
+  attractive (*EPX*, *PRG2*, *CLC*, *SIGLEC8*, *IL5RA*, *GATA1*) are eosinophil-lineage
+  genes. Adjusting for the *measured* counts barely changes the C1 result relative to no
+  cell adjustment at all (r of t-statistics 0.97; 2,476 of the 2,479 hits also appear
+  without cell adjustment), whereas adjusting for the *predicted* fractions (3 hits) or for
+  the SVs (0 hits) removes it. The microscopy covariates do not capture the eosinophil
+  content of the DNA well enough to remove it (consistent with ρ ≈ 0.5 in Experiment 1), so
+  the C1 "signature" is largely the eosinophil-rich sputum of C1 seen through the methylome.
+  This is biologically real (C1 sputum *is* eosinophilic) but it is a composition effect, not
+  a cell-intrinsic epigenetic change.
+* **A1 (asthma vs controls) is not cell composition** (only 8 % cell-marker CpGs) but
+  genome-wide inflation (λ = 2.36) that appears only when the measured counts are in the
+  model: with no cell adjustment λ = 1.38 and there is 1 hit. Adding the error-prone,
+  disease-related microscopy ratios as covariates without SVs creates the inflation. With
+  SVs it disappears whichever cell adjustment is used.
+
+## 4. Measured vs predicted cells: with SVs, the choice hardly matters
+
+With SVs in the model, the three cell adjustments give nearly the same genome: correlation
+of t-statistics 0.86–0.97 across contrasts and λ ≈ 1 in all of them. The few hits agree:
+all 9 C2 hits with measured cells have p < 10⁻⁵ and the same direction with predicted cells
+(3 pass FDR there), and all 9 are hits again without cell adjustment. The difference between
+measured and predicted cells is power (the predicted-cell model takes more SVs, 20 vs 12),
+not direction or biology. Without SVs the choice matters a lot (A1: 23,378 vs 1 hit; C1:
+2,479 vs 3), and there the predicted fractions behave better (λ closer to 1, far fewer
+cell-marker hits).
+
+## 5. What survives: the C2 (severe non-atopic) signature
+
+C2 is the only phenotype with a stable signature across all six models. With SVs and
+measured cells, 9 CpGs pass FDR < 0.05 and |Δβ| > 0.01, with large effects (Δβ up to ±0.18):
+*CHSY3* (cg23414262, −0.15), *GALNT10* (cg24077465, +0.18), *TTLL11* (cg14632071, −0.11),
+*ADAMTS12* (cg06893139, −0.06), *WFDC3* (cg07982740, −0.02) and four intergenic CpGs
+(cg01024679, cg02401524, cg10920926, cg04059207). Five of them were already among the 33
+published C2 hits, and every published C2 hit is nominally significant with the same sign
+after adding SVs. Only 2–3 % of the published C2 hits were cell-marker CpGs, which explains
+why C2 survives where C1 does not. Biologically the surviving genes point to extracellular
+matrix and glycosylation (*CHSY3* chondroitin synthesis, *GALNT10* O-glycan / mucin-type
+glycosylation, *ADAMTS12* matrix protease) and a mucosal protease inhibitor (*WFDC3*),
+consistent with airway remodelling in severe non-type-2 asthma; KEGG "Mucin type O-glycan
+biosynthesis" is the top pathway for C2 in every SVA arm (nominal p ≈ 0.005). *PDE4B* and
+*LRRFIP1* remain nominal (p ≈ 3×10⁻⁴ and 6×10⁻⁵) but do not pass FDR.
+
+## 6. Enrichment and known asthma genes
+
+No KEGG or GO term reaches FDR < 0.05 in any arm, including the published model, so the
+enrichment results are hypothesis-generating in every scenario. The curated asthma/type-2
+panel is heavily represented among the published A1 and C1 hits (*IL4*, *IL5RA*, *IL13*,
+*IL33*, *CCR3*, *CLCA1*, *HPGDS*, *EPX*, *PRG2*, *CLC*), but those genes are dominated by
+cell-type markers and none survives with SVs; *FCER1A* stays in the C2 top 200 in all SVA arms.
+
+## 7. Which adjustment is more reliable, and recommendation
+
+* **Most reliable model: SVs + measured cell counts.** It is the model the methods describe,
+  it has λ ≈ 1 everywhere, its few hits replicate under the other cell adjustments, and it is
+  slightly more powerful than SVs + predicted cells. Predicted fractions are a good
+  sensitivity analysis (they give the same answer) and a better choice than microscopy if
+  SVs were not used.
+* **Least reliable: the published model (measured cells, no SVs).** Inflated (λ up to 2.47),
+  its main signals are unstable, and C1 is composition-driven.
+* **Most interesting, most defensible finding:** the C2 severe non-atopic signature
+  (*CHSY3*, *GALNT10*, *ADAMTS12*, *TTLL11*, *WFDC3*), robust to every adjustment.
+* **What does not hold:** the global asthma signature (A1) and the C1 severe atopic
+  eosinophil signature and, with it, the C1-based concordance with published childhood-asthma
+  EWAS.
+
+The decision of which model to report belongs to the authors. If the SVA model is adopted,
+the 2-line fix is `ew$analyses$sva` in `scripts_R/04a_ewas_contrasts.R:185` and
+`scripts_R/08_sensitivity_inflammatory_phenotypes.R:173`. If the published model is kept, the
+methods must state that SVs were not included and the inflation must be discussed.
 
 # Session
 

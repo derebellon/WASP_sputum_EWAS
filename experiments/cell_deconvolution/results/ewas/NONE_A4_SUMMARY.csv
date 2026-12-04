@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE,A4,df_B5_atopy_CONTROLS_C6_vs_C4,32,23,9,sex+age,all,0,864152,0,0,0,0.5414356763090284

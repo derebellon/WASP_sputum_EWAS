@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE_SVA,A1,df_A1_asthma_GLOBAL_vs_CONTROLS,183,151,32,sex+age,sva,9,864152,1,1,1,1.1128560031903194

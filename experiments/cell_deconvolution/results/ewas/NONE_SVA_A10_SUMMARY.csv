@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE_SVA,A10,df_A10_phenotype_signature_C2_vs_rest,183,13,170,sex+age,sva,9,864152,12,12,7,1.0602620389406192

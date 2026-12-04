@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE_SVA,A6,df_B7_atopy_GLOBAL,183,135,48,sex+age,sva,10,864152,0,0,0,0.9571271641486755

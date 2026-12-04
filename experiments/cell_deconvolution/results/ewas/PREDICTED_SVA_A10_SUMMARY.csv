@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+PREDICTED_SVA,A10,df_A10_phenotype_signature_C2_vs_rest,183,13,170,sex+age+pred_neutro+pred_lymph+pred_mono+pred_eos+pred_epi,sva,20,864152,3,3,1,1.0978930650032646

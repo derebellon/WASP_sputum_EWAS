@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+PREDICTED,A6,df_B7_atopy_GLOBAL,183,135,48,sex+age+pred_neutro+pred_lymph+pred_mono+pred_eos+pred_epi,all,0,864152,0,0,0,1.0929270333243943

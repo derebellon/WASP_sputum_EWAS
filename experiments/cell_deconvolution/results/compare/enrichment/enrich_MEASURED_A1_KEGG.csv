@@ -1,0 +1,374 @@
+N,DE,P.DE,FDR,SigGenesInSet,Description,term_id
+65,4,0.00606126140254865,1,"ADCY9,CREB1,PLCB1,PDE8B",Cortisol synthesis and secretion,hsa04927
+76,4,0.00657309197990118,1,"ADCY9,CREB1,ALB,PLCB1",Thyroid hormone synthesis,hsa04918
+101,4,0.0197920442343143,1,"ADCY9,CREB1,CTNNB1,PLCB1",Melanogenesis,hsa04916
+155,5,0.023865904353366,1,"ADCY9,CREB1,CTNNB1,PLCB1,PDE8B",Cushing syndrome,hsa04934
+34,2,0.0409519357555278,1,"CREB1,NPAS2",Circadian rhythm,hsa04710
+115,4,0.0419751745234403,1,"ADCY9,CREB1,PLCB1,PDE4D","Parathyroid hormone synthesis, secretion and action",hsa04928
+107,3,0.0429168717587988,1,"NUP98,IPO11,THOC2",Nucleocytoplasmic transport,hsa03013
+44,2,0.0543518839482492,1,"ADCY9,CREB1",Vasopressin-regulated water reabsorption,hsa04962
+48,2,0.0548443684950551,1,"ACADSB,OXCT1","Valine, leucine and isoleucine degradation",hsa00280
+44,2,0.0572803864078609,1,"HEXB,ALG13",Various types of N-glycan biosynthesis,hsa00513
+115,3,0.0606323499960301,1,"ARID1B,MTA3,TRRAP",ATP-dependent chromatin remodeling,hsa03082
+46,2,0.0612170445196848,1,"PLCB1,GNAT3",Carbohydrate digestion and absorption,hsa04973
+86,3,0.0694984880603516,1,"ADCY9,CREB1,PLCB1",Insulin secretion,hsa04911
+89,3,0.0708715360247556,1,"ADCY9,CREB1,APPL1",Longevity regulating pathway,hsa04211
+293,5,0.071346615953323,1,"DNAH14,CREB1,PLCB1,APAF1,DNAH7",Huntington disease,hsa05016
+50,2,0.0713964159013684,1,"ADCY9,TJP2",Vibrio cholerae infection,hsa05110
+57,2,0.0716775193332825,1,"DPYD,NT5C3A",Pyrimidine metabolism,hsa00240
+152,4,0.0772658152070375,1,"ADCY9,CREB1,PLCB1,CACNA2D1",Adrenergic signaling in cardiomyocytes,hsa04261
+55,2,0.0791242642629097,1,"HEXB,UGT8",Sphingolipid metabolism,hsa00600
+86,3,0.0844811412425218,1,"CTNNB1,ITGB6,SNTB1,CACNA2D1",Arrhythmogenic right ventricular cardiomyopathy,hsa05412
+91,3,0.0929669681458415,1,"ADCY9,PDE4D,PDE8B",Morphine addiction,hsa05032
+98,3,0.098233339533437,1,"ADCY9,CREB1,PLCB1",Aldosterone synthesis and secretion,hsa04925
+97,3,0.103306537015555,1,"ADCY9,CREB1,PLCB1",Circadian entrainment,hsa04713
+127,3,0.106475009330847,1,"ADCY9,PDE4D,PDE8B",Purine metabolism,hsa00230
+69,2,0.108416934052722,1,"RAD50,DNA2,PAXIP1",Non-homologous end-joining,hsa03450
+16,1,0.1110162340134,1,HEXB,Glycosphingolipid biosynthesis - globo and isoglobo series,hsa00603
+104,3,0.11177358913004,1,"ADCY9,ITGB6,SNTB1,CACNA2D1",Dilated cardiomyopathy,hsa05414
+53,2,0.117361323886405,1,"ADCY9,PLCB1",Endocrine and other factor-regulated calcium reabsorption,hsa04961
+296,6,0.11767785267745,1,"CTNNB1,NLGN1,GRIP1,PAK2,CASK,TJP2",IgSF CAM signaling,hsa04517
+85,2,0.119614578102296,1,"PLCB1,GNAT3",Taste transduction,hsa04742
+69,2,0.134640664363993,1,"CREB1,PLCB1",Renin secretion,hsa04924
+129,3,0.140569407548942,1,"ADCY9,COL3A1,CREB1,PLCB1",Relaxin signaling pathway,hsa04926
+114,3,0.142786847449874,1,"ADCY9,CREB1,PLCB1",Cholinergic synapse,hsa04725
+137,3,0.143086236905977,1,"ADCY9,CREB1,PLCB1",Estrogen signaling pathway,hsa04915
+121,3,0.14735665015905,1,"ADCY9,CREB1,PLCB1","Growth hormone synthesis, secretion and action",hsa04935
+28,1,0.150405518170363,1,GPHN,Folate biosynthesis,hsa00790
+18,1,0.152768551425106,1,HEXB,Other glycan degradation,hsa00511
+226,4,0.161853567125835,1,"ADCY9,CREB1,CTNNB1,PLCB1",Human cytomegalovirus infection,hsa05163
+15,1,0.162336191263435,1,HEXB,Glycosphingolipid biosynthesis - ganglio series,hsa00604
+19,1,0.164772609770052,1,HEXB,Glycosaminoglycan degradation,hsa00531
+21,1,0.171146360894832,1,DPYD,Pantothenate and CoA biosynthesis,hsa00770
+27,1,0.174328327147136,1,OXCT1,Butanoate metabolism,hsa00650
+464,6,0.179836244307506,1,"DNAH14,CTNNB1,PLCB1,APAF1,MAPT,DNAH7",Pathways of neurodegeneration - multiple diseases,hsa05022
+155,3,0.184359045343389,1,"IGSF11,NLGN1,NEO1",Cell adhesion molecule (CAM) interaction,hsa04514
+31,1,0.186636627204368,1,IMMP2L,Protein export,hsa03060
+93,2,0.194498874095945,1,"ADCY9,PLCB1",Salivary secretion,hsa04970
+76,2,0.206851402076384,1,"ADCY9,PLCB1",Gastric acid secretion,hsa04971
+354,5,0.207052666940215,1,"ADCY9,CREB1,ALB,PLCB1,TJP2",Neuroendocrine signaling pathway of hypothalamus-pituitary axis,hsa04900
+24,1,0.210017761594923,1,HS2ST1,Glycosaminoglycan biosynthesis - heparan sulfate / heparin,hsa00534
+101,2,0.212029926852823,1,"ADCY9,PLCB1",Pancreatic secretion,hsa04972
+36,1,0.214636688393611,1,PLCB1,African trypanosomiasis,hsa05143
+86,2,0.218104002372201,1,"CTNNB1,APPL1",Colorectal cancer,hsa05210
+219,3,0.221481199816513,1,"ADCY9,CREB1,ARID1B",Thermogenesis,hsa04714
+36,1,0.230057984526196,1,DNA2,DNA replication,hsa03030
+165,3,0.234686252121463,1,"ADCY9,CREB1,PLCB1",cGMP-PKG signaling pathway,hsa04022
+32,1,0.235131065207425,1,APAF1,Apoptosis - multiple species,hsa04215
+71,1,0.235356716706204,1,HPGDS,Drug metabolism - cytochrome P450,hsa00982
+154,3,0.236893596167232,1,"ADCY9,PLCB1,CACNA2D1",Oxytocin signaling pathway,hsa04921
+70,1,0.236996779022114,1,HPGDS,Chemical carcinogenesis - DNA adducts,hsa05204
+352,4,0.242486020847109,1,"DNAH14,APAF1,NUP98,DNAH7",Amyotrophic lateral sclerosis,hsa05014
+105,2,0.242923187500552,1,"CREB1,PLCB1",Glucagon signaling pathway,hsa04922
+31,1,0.243138522204782,1,DPYD,beta-Alanine metabolism,hsa00410
+89,2,0.243234067224244,1,"ADCY9,PLCB1",Gap junction,hsa04540
+217,3,0.244252898263315,1,"ADCY9,PLCB1,APPL1",Hormone signaling,hsa04081
+38,1,0.249085160744647,1,HEXB,Amino sugar and nucleotide sugar metabolism,hsa00520
+43,1,0.251905244296544,1,ACADSB,Fatty acid degradation,hsa00071
+93,2,0.256180958262077,1,"ADCY9,PLCB1",GnRH signaling pathway,hsa04912
+89,2,0.257684633913621,1,"GPHN,ADCY9",GABAergic synapse,hsa04727
+77,1,0.263692228746188,1,HPGDS,Metabolism of xenobiotics by cytochrome P450,hsa00980
+58,1,0.276078656717301,1,HPGDS,Glutathione metabolism,hsa00480
+99,2,0.27914502981791,1,"ITGB6,SNTB1,CACNA2D1",Hypertrophic cardiomyopathy,hsa05410
+51,1,0.297473416238135,1,UGT8,Ether lipid metabolism,hsa00565
+177,3,0.298009488473831,1,"CTNNB1,PLCB1,ROR1",Wnt signaling pathway,hsa04310
+98,2,0.301233492977198,1,"ADCY9,PLCB1",Inflammatory mediator regulation of TRP channels,hsa04750
+62,1,0.303219102336717,1,HPGDS,Arachidonic acid metabolism,hsa00590
+29,1,0.304500406300925,1,DCHS2,Hippo signaling pathway - multiple species,hsa04392
+105,2,0.307848881416728,1,"CREB1,CTNNB1",Prostate cancer,hsa05215
+163,2,0.329104473750806,1,"IL22,SOCS6",JAK-STAT signaling pathway,hsa04630
+37,1,0.329977101258583,1,CTNNB1,Thyroid cancer,hsa05216
+56,1,0.331251634517709,1,APAF1,Legionellosis,hsa05134
+168,2,0.335480399947364,1,"APAF1,CXCL10,NUP98",Influenza A,hsa05164
+372,4,0.340179628956738,1,"CTNNB1,PLCB1,APAF1,MAPT",Alzheimer disease,hsa05010
+407,2,0.344762809897524,1,"OR52M1,OR51B5",Olfactory transduction,hsa04740
+82,1,0.347674761707663,1,DPYD,Drug metabolism - other enzymes,hsa00983
+55,1,0.352393279264891,1,ALG13,N-Glycan biosynthesis,hsa00510
+155,2,0.352937459312035,1,"CTNNB1,APAF1,CXCL10",Hepatitis C,hsa05160
+220,3,0.35766929317333,1,"ADCY9,CREB1,TRRAP",Human T-cell leukemia virus 1 infection,hsa05166
+184,2,0.358109392738414,1,"NEK7,PLCB1",NOD-like receptor signaling pathway,hsa04621
+120,2,0.358225968866527,1,"CREB1,CAB39L",AMPK signaling pathway,hsa04152
+142,2,0.366065483257979,1,"TRIP12,RHOBTB1",Ubiquitin mediated proteolysis,hsa04120
+134,2,0.367036259365692,1,"ADCY9,PLCB1",Vascular smooth muscle contraction,hsa04270
+225,3,0.371281874496207,1,"ADCY9,CREB1,PDE4D",cAMP signaling pathway,hsa04024
+125,2,0.37168801347868,1,"ADCY9,COL3A1,PLCB1",Platelet activation,hsa04611
+52,1,0.375151575494417,1,ADCY9,Ovarian steroidogenesis,hsa04913
+181,3,0.378742012838997,1,"EPHA5,NEO1,PAK2",Axon guidance,hsa04360
+141,2,0.379124512674914,1,"ADCY9,PLCB1",Retrograde endocannabinoid signaling,hsa04723
+1557,13,0.379822683060983,1,"GPHN,ADCY9,DPYD,PLCB1,HPGDS,HEXB,ACADSB,OXCT1,NT5C3A,PDE4D,UGT8,ALG13,PDE8B",Metabolic pathways,hsa01100
+49,1,0.398090738319399,1,CREB1,Cocaine addiction,hsa05030
+121,2,0.399724113581763,1,"CTNNB1,PLCB1",Thyroid hormone signaling pathway,hsa04919
+178,2,0.400297365507078,1,"CREB1,APAF1",Tuberculosis,hsa05152
+210,3,0.400298397627159,1,"ADCY9,CTNNB1,PLCB1",Rap1 signaling pathway,hsa04015
+139,2,0.40061599391348,1,"ADCY9,PLCB1",Apelin signaling pathway,hsa04371
+116,2,0.402115331426344,1,"ADCY9,PLCB1",Glutamatergic synapse,hsa04724
+64,1,0.403291977070338,1,IL22,Inflammatory bowel disease,hsa05321
+56,1,0.40539315924838,1,ACADSB,Fatty acid metabolism,hsa01212
+162,2,0.410071802364412,1,"CREB1,APAF1",Hepatitis B,hsa05161
+131,2,0.410636612567507,1,"CREB1,PLCB1",Dopaminergic synapse,hsa04728
+201,3,0.41664704262791,1,"CTNNB1,ITGB6,PAK2",Focal adhesion,hsa04510
+71,1,0.435692441947239,1,CREB1,Antigen processing and presentation,hsa04612
+58,1,0.438294284112374,1,ADCY9,Regulation of lipolysis in adipocytes,hsa04923
+74,1,0.454275547484588,1,APAF1,Platinum drug resistance,hsa01524
+63,1,0.455159254241591,1,CTNNB1,Basal cell carcinoma,hsa05217
+61,1,0.47775996793747,1,ADCY9,Longevity regulating pathway - multiple species,hsa04213
+83,1,0.481744461535026,1,NT5C3A,Nucleotide metabolism,hsa01232
+75,1,0.482346687124602,1,APAF1,p53 signaling pathway,hsa04115
+83,1,0.489394595270166,1,CACNA2D1,Cardiac muscle contraction,hsa04260
+60,1,0.492465331682128,1,PLCB1,Long-term depression,hsa04730
+58,1,0.496180427425546,1,CTNNB1,Endometrial cancer,hsa05213
+70,1,0.496329735984495,1,APPL1,Adipocytokine signaling pathway,hsa04920
+169,2,0.497641926893134,1,"CTNNB1,ARID1B",Hepatocellular carcinoma,hsa05225
+192,2,0.500623097758497,1,"ADCY9,PLCB1,CXCL10",Chemokine signaling pathway,hsa04062
+89,1,0.504544158694565,1,ADCY9,Bile secretion,hsa04976
+69,1,0.504782237946334,1,CREB1,Amphetamine addiction,hsa05031
+147,2,0.508522878669377,1,"ADCY9,PLCB1",Phospholipase D signaling pathway,hsa04072
+194,2,0.510264729857179,1,"CREB1,CTNNB1",Kaposi sarcoma-associated herpesvirus infection,hsa05167
+70,1,0.511981009159495,1,SOCS6,Prolactin signaling pathway,hsa04917
+68,1,0.519883174618076,1,PAK2,Renal cell carcinoma,hsa05211
+64,1,0.520567842900892,1,PLCB1,GnRH secretion,hsa04929
+194,2,0.521682855694028,1,"DNAH14,DNAH7",Motor proteins,hsa04814
+215,2,0.524497077495994,1,"PLCB1,APAF1",Lipid and atherosclerosis,hsa05417
+253,2,0.52704719584549,1,"APAF1,MAPT",Parkinson disease,hsa05012
+67,1,0.529998232937694,1,PLCB1,Long-term potentiation,hsa04720
+80,1,0.532580298110136,1,YAF2,Polycomb repressive complex,hsa03083
+259,2,0.532913439228802,1,"CREB1,APAF1",Prion disease,hsa05020
+216,2,0.536953890125887,1,"ADCY9,CREB1",Chemical carcinogenesis - receptor activation,hsa05207
+154,2,0.541533547702223,1,"CTNNB1,ITGB6",Integrin signaling,hsa04518
+78,1,0.546849033268273,1,PLCB1,Inositol phosphate metabolism,hsa00562
+199,2,0.559391012693534,1,"ADCY9,PLCB1",Neuroactive ligand signaling,hsa04082
+77,1,0.572297294163453,1,CTNNB1,Bacterial invasion of epithelial cells,hsa05100
+102,1,0.580788277982831,1,PLCB1,Chagas disease,hsa05142
+135,1,0.580901521495694,1,"RAD50,DNA2",Homologous recombination,hsa03440
+530,5,0.583801304525028,1,"ADCY9,CTNNB1,PLCB1,APPL1,APAF1",Pathways in cancer,hsa05200
+98,1,0.592891644100936,1,ADCY9,Progesterone-mediated oocyte maturation,hsa04914
+150,1,0.594507553736837,1,THOC2,Spliceosome,hsa03040
+299,3,0.604927031678867,1,"MAPT,PAK2,CACNA2D1",MAPK signaling pathway,hsa04010
+100,1,0.611821816977211,1,"COL3A1,PLCB1",Amoebiasis,hsa05146
+102,1,0.620547764614615,1,"COL3A1,SLC3A1",Protein digestion and absorption,hsa04974
+92,1,0.620705287164391,1,APAF1,Small cell lung cancer,hsa05222
+110,1,0.624987956749498,1,NEO1,TGF-beta signaling pathway,hsa04350
+100,1,0.626809800328904,1,"COL3A1,PLCB1",AGE-RAGE signaling pathway in diabetic complications,hsa04933
+318,2,0.62963537463506,1,"ZFPM2,MIR30C2",MicroRNAs in cancer,hsa05206
+135,1,0.634650940208309,1,APAF1,Measles,hsa05162
+89,1,0.637206335833605,1,ITGB6,ECM-receptor interaction,hsa04512
+84,1,0.638319833304443,1,PAK2,ErbB signaling pathway,hsa04012
+118,1,0.638713759940472,1,"CREB1,CXCL10",TNF signaling pathway,hsa04668
+330,3,0.639612386896673,1,"CREB1,CTNNB1,ITGB6",Human papillomavirus infection,hsa05165
+154,1,0.640792762711247,1,GPHN,Biosynthesis of cofactors,hsa01240
+97,1,0.643199489037827,1,PLCB1,Phosphatidylinositol signaling system,hsa04070
+114,1,0.64376919426326,1,CTNNB1,Leukocyte transendothelial migration,hsa04670
+107,1,0.645954129001728,1,IL22,Th17 cell differentiation,hsa04659
+93,1,0.649261186183353,1,CTNNB1,Adherens junction,hsa04520
+108,1,0.651004277484807,1,CREB1,Insulin resistance,hsa04931
+113,1,0.651726745727592,1,PLCB1,Serotonergic synapse,hsa04726
+127,1,0.652953679144633,1,ADCY9,Oocyte meiosis,hsa04114
+143,1,0.659798780417314,1,CTNNB1,Alcoholic liver disease,hsa04936
+96,1,0.662744213569772,1,ADCY9,Endocrine resistance,hsa01522
+175,1,0.685414713144598,1,PLCB1,Neutrophil extracellular trap formation,hsa04613
+136,1,0.687300142654543,1,APAF1,Apoptosis,hsa04210
+230,2,0.688876360499516,1,"ITGB6,PAK2",Regulation of actin cytoskeleton,hsa04810
+141,1,0.689001642533935,1,CTNNB1,Fluid shear stress and atherosclerosis,hsa05418
+403,3,0.691051114047524,1,"CTNNB1,DCHS2,PCDHGB2,PCDHGB1,PCDHGA4,PCDHGA3,PCDHGA2,PCDHGA1",Cadherin signaling,hsa04519
+134,1,0.704031543191899,1,CREB1,Osteoclast differentiation,hsa04380
+233,2,0.704106692203315,1,"COL3A1,ITGB6,SNTB1",Cytoskeleton in muscle cells,hsa04820
+118,1,0.706125542880051,1,PAK2,T cell receptor signaling pathway,hsa04660
+174,1,0.712476484930923,1,CREB1,Alcoholism,hsa05034
+123,1,0.713493560365963,1,PLCB1,Sphingolipid signaling pathway,hsa04071
+249,2,0.714576640786689,1,"ACAP2,RAB4A",Endocytosis,hsa04144
+171,1,0.721716470255031,1,SIL1,Protein processing in endoplasmic reticulum,hsa04141
+158,1,0.72395556875769,1,TFDP2,Cell cycle,hsa04110
+252,2,0.733877169971927,1,"ADCY9,PLCB1",Calcium signaling pathway,hsa04020
+142,1,0.748358265525077,1,CTNNB1,Signaling pathways regulating pluripotency of stem cells,hsa04550
+176,1,0.749125803639291,1,APAF1,Herpes simplex virus 1 infection,hsa05168
+142,1,0.749423148185362,1,PLCB1,Spinocerebellar ataxia,hsa05017
+189,1,0.757196853304798,1,"COL3A1,PLCB1",Diabetic cardiomyopathy,hsa05415
+147,1,0.769953658751327,1,CTNNB1,Breast cancer,hsa05224
+149,1,0.777919511616816,1,CTNNB1,Gastric cancer,hsa05226
+155,1,0.779477818142461,1,CAB39L,mTOR signaling pathway,hsa04150
+293,1,0.782986747573014,1,"CXCL10,IL22",Cytokine-cytokine receptor interaction,hsa04060
+156,1,0.793220679145158,1,CREB1,Efferocytosis,hsa04148
+171,1,0.796551540850156,1,TJP2,Tight junction,hsa04530
+198,1,0.817580268415547,1,PAK2,Pathogenic Escherichia coli infection,hsa05130
+157,1,0.819008898902785,1,CTNNB1,Hippo signaling pathway,hsa04390
+193,1,0.822615854737711,1,CREB1,Viral carcinogenesis,hsa05203
+201,1,0.823932432893928,1,"APAF1,CXCL10",Epstein-Barr virus infection,hsa05169
+212,1,0.841850184566931,1,PAK2,Human immunodeficiency virus 1 infection,hsa05170
+251,1,0.86147408788609,1,"ALB,HVCN1",Phagocytosis,hsa04145
+357,2,0.862198438958589,1,"CREB1,ITGB6",PI3K-Akt signaling pathway,hsa04151
+248,1,0.869933964902178,1,HEXB,Lysosome biogenesis,hsa04142
+247,1,0.87357576139764,1,CTNNB1,Salmonella infection,hsa05132
+202,1,0.881020349816051,1,CTNNB1,Proteoglycans in cancer,hsa05205
+244,1,0.88524631250517,1,PLCB1,Shigellosis,hsa05131
+235,1,0.911933224776453,1,PAK2,Ras signaling pathway,hsa04014
+6,0,0.999999999999997,1,"","Phenylalanine, tyrosine and tryptophan biosynthesis",hsa00400
+30,0,0.999999999999997,1,"",Glycosylphosphatidylinositol (GPI)-anchor biosynthesis,hsa00563
+3,0,0.999999999999997,1,"",Biotin metabolism,hsa00780
+31,0,0.999999999999998,1,"",Pentose phosphate pathway,hsa00030
+16,0,0.999999999999998,1,"",Taurine and hypotaurine metabolism,hsa00430
+5,0,0.999999999999998,1,"",Virion - Human immunodeficiency virus,hsa03260
+8,0,0.999999999999998,1,"",Virion - Herpesvirus,hsa03266
+29,0,0.999999999999999,1,"",Asthma,hsa05310
+30,0,1,1,"",Folate transport and metabolism,hsa04981
+30,0,1,1,"",Linoleic acid metabolism,hsa00591
+6,0,1,1,"",Caffeine metabolism,hsa00232
+6,0,1,1,"",Phosphonate and phosphinate metabolism,hsa00440
+23,0,1,1,"",Renin-angiotensin system,hsa04614
+4,0,1,1,"","Valine, leucine and isoleucine biosynthesis",hsa00290
+20,0,1,1,"",Steroid biosynthesis,hsa00100
+22,0,1,1,"",Histidine metabolism,hsa00340
+27,0,1,1,"",Biosynthesis of unsaturated fatty acids,hsa01040
+2,0,1,1,"",Virion - Rotavirus,hsa03271
+6,0,1,1,"",D-Amino acid metabolism,hsa00470
+31,0,1,1,"",Ascorbate and aldarate metabolism,hsa00053
+28,0,1,1,"",Glycosphingolipid biosynthesis - lacto and neolacto series,hsa00601
+32,0,1,1,"",Propanoate metabolism,hsa00640
+19,0,1,1,"",Lipoic acid metabolism,hsa00785
+33,0,1,1,"",2-Oxocarboxylic acid metabolism,hsa01210
+17,0,1,1,"",Virion - Lassa virus and SFTS virus,hsa03273
+27,0,1,1,"",Collecting duct acid secretion,hsa04966
+16,0,1,1,"",Phenylalanine metabolism,hsa00360
+30,0,1,1,"",Antifolate resistance,hsa01523
+67,0,1,1,"",Glycolysis / Gluconeogenesis,hsa00010
+30,0,1,1,"",Citrate cycle (TCA cycle),hsa00020
+37,0,1,1,"",Pentose and glucuronate interconversions,hsa00040
+36,0,1,1,"",Fructose and mannose metabolism,hsa00051
+17,0,1,1,"",Fatty acid biosynthesis,hsa00061
+28,0,1,1,"",Fatty acid elongation,hsa00062
+65,0,1,1,"",Steroid hormone biosynthesis,hsa00140
+122,0,1,1,"",Oxidative phosphorylation,hsa00190
+37,0,1,1,"","Alanine, aspartate and glutamate metabolism",hsa00250
+39,0,1,1,"","Glycine, serine and threonine metabolism",hsa00260
+52,0,1,1,"",Cysteine and methionine metabolism,hsa00270
+63,0,1,1,"",Lysine degradation,hsa00310
+50,0,1,1,"",Arginine and proline metabolism,hsa00330
+36,0,1,1,"",Tyrosine metabolism,hsa00350
+41,0,1,1,"",Tryptophan metabolism,hsa00380
+35,0,1,1,"",Starch and sucrose metabolism,hsa00500
+36,0,1,1,"",Mucin type O-glycan biosynthesis,hsa00512
+49,0,1,1,"",Other types of O-glycan biosynthesis,hsa00514
+21,0,1,1,"",Glycosaminoglycan biosynthesis - chondroitin sulfate / dermatan sulfate,hsa00532
+14,0,1,1,"",Glycosaminoglycan biosynthesis - keratan sulfate,hsa00533
+64,0,1,1,"",Glycerolipid metabolism,hsa00561
+102,0,1,1,"",Glycerophospholipid metabolism,hsa00564
+49,0,1,1,"",Pyruvate metabolism,hsa00620
+31,0,1,1,"",Glyoxylate and dicarboxylate metabolism,hsa00630
+37,0,1,1,"",One carbon pool by folate,hsa00670
+6,0,1,1,"",Vitamin B6 metabolism,hsa00750
+37,0,1,1,"",Nicotinate and nicotinamide metabolism,hsa00760
+69,0,1,1,"",Retinol metabolism,hsa00830
+46,0,1,1,"",Porphyrin metabolism,hsa00860
+17,0,1,1,"",Nitrogen metabolism,hsa00910
+10,0,1,1,"",Sulfur metabolism,hsa00920
+43,0,1,1,"",Aminoacyl-tRNA biosynthesis,hsa00970
+116,0,1,1,"",Carbon metabolism,hsa01200
+74,0,1,1,"",Biosynthesis of amino acids,hsa01230
+37,0,1,1,"",Biosynthesis of nucleotide sugars,hsa01250
+78,0,1,1,"",EGFR tyrosine kinase inhibitor resistance,hsa01521
+45,0,1,1,"",ABC transporters,hsa02010
+77,0,1,1,"",Ribosome biogenesis in eukaryotes,hsa03008
+177,0,1,1,"",Ribosome,hsa03010
+95,0,1,1,"",mRNA surveillance pathway,hsa03015
+78,0,1,1,"",RNA degradation,hsa03018
+34,0,1,1,"",RNA polymerase,hsa03020
+43,0,1,1,"",Basal transcription factors,hsa03022
+46,0,1,1,"",Proteasome,hsa03050
+68,0,1,1,"",Viral life cycle - HIV-1,hsa03250
+6,0,1,1,"",Virion - Flavivirus and Alphavirus,hsa03264
+48,0,1,1,"",Virion - Hepatitis viruses,hsa03272
+76,0,1,1,"",PPAR signaling pathway,hsa03320
+44,0,1,1,"",Base excision repair,hsa03410
+62,0,1,1,"",Nucleotide excision repair,hsa03420
+53,0,1,1,"",Fanconi anemia pathway,hsa03460
+99,0,1,1,CXCL10,Viral protein interaction with cytokine and cytokine receptor,hsa04061
+104,0,1,1,"",NF-kappa B signaling pathway,hsa04064
+109,0,1,1,"",HIF-1 signaling pathway,hsa04066
+132,0,1,1,"",FoxO signaling pathway,hsa04068
+367,0,1,1,"",Neuroactive ligand-receptor interaction,hsa04080
+32,0,1,1,"",SNARE interactions in vesicular transport,hsa04130
+102,0,1,1,"",Mitophagy - animal,hsa04137
+166,0,1,1,"",Autophagy - animal,hsa04140
+83,0,1,1,"",Peroxisome,hsa04146
+51,0,1,1,"",Integrated stress response (ISR) signaling pathway,hsa04156
+41,0,1,1,"",Ferroptosis,hsa04216
+160,0,1,1,"",Necroptosis,hsa04217
+155,0,1,1,RAD50,Cellular senescence,hsa04218
+62,0,1,1,"",Notch signaling pathway,hsa04330
+56,0,1,1,"",Hedgehog signaling pathway,hsa04340
+59,0,1,1,"",VEGF signaling pathway,hsa04370
+213,0,1,1,"",Cornified envelope formation,hsa04382
+88,0,1,1,"",Complement and coagulation cascades,hsa04610
+108,0,1,1,CXCL10,Toll-like receptor signaling pathway,hsa04620
+72,0,1,1,CXCL10,RIG-I-like receptor signaling pathway,hsa04622
+82,0,1,1,CXCL10,Cytosolic DNA-sensing pathway,hsa04623
+104,0,1,1,"",C-type lectin receptor signaling pathway,hsa04625
+93,0,1,1,"",Hematopoietic cell lineage,hsa04640
+125,0,1,1,"",Natural killer cell mediated cytotoxicity,hsa04650
+93,0,1,1,CXCL10,IL-17 signaling pathway,hsa04657
+91,0,1,1,"",Th1 and Th2 cell differentiation,hsa04658
+82,0,1,1,"",B cell receptor signaling pathway,hsa04662
+67,0,1,1,"",Fc epsilon RI signaling pathway,hsa04664
+96,0,1,1,"",Fc gamma R-mediated phagosome formation,hsa04666
+46,0,1,1,"",Intestinal immune network for IgA production,hsa04672
+78,0,1,1,"",Synaptic vesicle cycle,hsa04721
+119,0,1,1,"",Neurotrophin signaling pathway,hsa04722
+139,0,1,1,"",Insulin signaling pathway,hsa04910
+46,0,1,1,"",Type II diabetes mellitus,hsa04930
+151,0,1,1,"",Non-alcoholic fatty liver disease,hsa04932
+42,0,1,1,"",Type I diabetes mellitus,hsa04940
+37,0,1,1,"",Aldosterone-regulated sodium reabsorption,hsa04960
+43,0,1,1,"",Fat digestion and absorption,hsa04975
+60,0,1,1,"",Mineral absorption,hsa04978
+52,0,1,1,"",Cholesterol metabolism,hsa04979
+41,0,1,1,"",Nicotine addiction,hsa05033
+70,0,1,1,"",Epithelial cell signaling in Helicobacter pylori infection,hsa05120
+77,0,1,1,"",Pertussis,hsa05133
+135,0,1,1,"",Yersinia infection,hsa05135
+75,0,1,1,"",Leishmaniasis,hsa05140
+50,0,1,1,"",Malaria,hsa05144
+110,0,1,1,"",Toxoplasmosis,hsa05145
+93,0,1,1,"",Staphylococcus aureus infection,hsa05150
+234,0,1,1,CXCL10,Coronavirus disease,hsa05171
+193,0,1,1,"",Transcriptional misregulation in cancer,hsa05202
+211,0,1,1,"",Chemical carcinogenesis - reactive oxygen species,hsa05208
+76,0,1,1,"",Pancreatic cancer,hsa05212
+75,0,1,1,"",Glioma,hsa05214
+72,0,1,1,"",Melanoma,hsa05218
+41,0,1,1,"",Bladder cancer,hsa05219
+76,0,1,1,"",Chronic myeloid leukemia,hsa05220
+67,0,1,1,"",Acute myeloid leukemia,hsa05221
+72,0,1,1,"",Non-small cell lung cancer,hsa05223
+70,0,1,1,"",Central carbon metabolism in cancer,hsa05230
+98,0,1,1,"",Choline metabolism in cancer,hsa05231
+89,0,1,1,"",PD-L1 expression and PD-1 checkpoint pathway in cancer,hsa05235
+51,0,1,1,"",Autoimmune thyroid disease,hsa05320
+122,0,1,1,"",Systemic lupus erythematosus,hsa05322
+91,0,1,1,"",Rheumatoid arthritis,hsa05323
+36,0,1,1,"",Allograft rejection,hsa05330
+39,0,1,1,"",Graft-versus-host disease,hsa05332
+36,0,1,1,"",Primary immunodeficiency,hsa05340
+67,0,1,1,SNTB1,Viral myocarditis,hsa05416
+17,0,1,1,"",Selenocompound metabolism,hsa00450
+32,0,1,1,"",Autophagy - other,hsa04136
+23,0,1,1,"",Mannose type O-glycan biosynthesis,hsa00515
+26,0,1,1,"",alpha-Linolenic acid metabolism,hsa00592
+12,0,1,1,"","Virion - Ebolavirus, Lyssavirus and Morbillivirus",hsa03265
+8,0,1,1,"",Sulfur relay system,hsa04122
+26,0,1,1,"",Maturity onset diabetes of the young,hsa04950
+23,0,1,1,"",Proximal tubule bicarbonate reclamation,hsa04964
+26,0,1,1,"",Vitamin digestion and absorption,hsa04977
+5,0,1,1,"","Neomycin, kanamycin and gentamicin biosynthesis",hsa00524
+24,0,1,1,"",Terpenoid backbone biosynthesis,hsa00900
+2,0,1,1,"",Sulfur cycle,hsa01320
+4,0,1,1,"",Virion - Adenovirus,hsa03267
+31,0,1,1,"",Galactose metabolism,hsa00052
+2,0,1,1,"",C5-Branched dibasic acid metabolism,hsa00660
+15,0,1,1,"",Thiamine metabolism,hsa00730
+8,0,1,1,"",Riboflavin metabolism,hsa00740
+23,0,1,1,"",Mismatch repair,hsa03430
+18,0,1,1,"",Cobalamin transport and metabolism,hsa04980
+17,0,1,1,"",Primary bile acid biosynthesis,hsa00120
+12,0,1,1,"",Ubiquinone and other terpenoid-quinone biosynthesis,hsa00130
+23,0,1,1,"",Arginine biosynthesis,hsa00220
+28,0,1,1,"",Phototransduction,hsa04744
+19,0,1,1,"",Biosynthesis of various nucleotide sugars,hsa00541

@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+PREDICTED,A7,df_A7_severity_INDEPENDENT,151,31,120,sex+age+pred_neutro+pred_lymph+pred_mono+pred_eos+pred_epi,all,0,864152,2,2,2,0.9139610150533803

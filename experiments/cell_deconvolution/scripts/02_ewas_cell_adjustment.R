@@ -14,6 +14,10 @@
 ##   NONE     : no cell adjustment (sex + age only); reference for how much any
 ##              cell adjustment matters.
 ##
+## Two models are saved per arm: <ARM> = meffil "all" table (covariates only, which is
+## what the published step 04a reads, i.e. SVs estimated but NOT in the model) and
+## <ARM>_SVA = meffil "sva" table (covariates + surrogate variables).
+##
 ## Usage (array task 1..42): Rscript 02_ewas_cell_adjustment.R <task_id>
 ##   task 1-14 = MEASURED, 15-28 = PREDICTED, 29-42 = NONE (contrast = (task-1)%%14+1)
 ## =============================================================================
@@ -71,23 +75,31 @@ if (is.null(ew)) { sva_used <- FALSE
   ew <- meffil.ewas(beta_sub, variable = keep$comparison,
                     covariates = keep[, covs, drop = FALSE], sva = FALSE) }
 
-res <- as.data.frame(ew$analyses$all$table); res$probeID <- rownames(res)
+## meffil returns one table per covariate set: "all" = covariates only (this is the
+## table the published step 04a reads), "sva" = covariates + surrogate variables.
+## Both are written so the comparison can show the effect of SVA as well.
 annot <- as.data.frame(meffil.get.features("epic"))
 annot <- annot[, intersect(c("name", "gene.symbol"), names(annot)), drop = FALSE]
-res <- res %>% left_join(annot, by = c("probeID" = "name")) %>%
-  transmute(probeID, beta = coefficient, se = coefficient.se, t = t.statistic, p = p.value,
-            gene_all = gene.symbol,
-            gene = ifelse(!is.na(gene.symbol) & gene.symbol != "", sub(";.*", "", gene.symbol), NA_character_)) %>%
-  arrange(p) %>% mutate(fdr = p.adjust(p, "fdr"))
-
-stem <- file.path(OUT_DIR, paste0(arm, "_", code))
-write_csv(res, paste0(stem, ".csv.gz"))
-chisq <- qchisq(1 - res$p[is.finite(res$p) & res$p > 0], 1)
-write_csv(tibble(arm, code, contrast = inputs[[code]], n = ncol(beta_sub),
-                 n_case = as.integer(table(keep$comparison)[2]), n_ref = as.integer(table(keep$comparison)[1]),
-                 covariates = paste(covs, collapse = "+"), sva = sva_used,
-                 n_sv = if (sva_used) tryCatch(as.integer(ew$sva.ret$n.sv), error = function(e) NA_integer_) else 0L,
-                 n_tested = nrow(res), n_fdr05 = sum(res$fdr < 0.05), n_hits = sum(res$fdr < 0.05 & abs(res$beta) > 0.01),
-                 n_bonf = sum(res$p < 0.05 / nrow(res)), lambda = median(chisq) / qchisq(0.5, 1)),
-          paste0(stem, "_SUMMARY.csv"))
-cat("[ok]", arm, code, "hits:", sum(res$fdr < 0.05 & abs(res$beta) > 0.01), "\n")
+models <- c(COV = "all", SVA = "sva")
+for (mname in names(models)) {
+  an <- ew$analyses[[models[[mname]]]]
+  if (is.null(an)) { cat("[skip] no", models[[mname]], "analysis\n"); next }
+  res <- as.data.frame(an$table); res$probeID <- rownames(res)
+  res <- res %>% left_join(annot, by = c("probeID" = "name")) %>%
+    transmute(probeID, beta = coefficient, se = coefficient.se, t = t.statistic, p = p.value,
+              gene_all = gene.symbol,
+              gene = ifelse(!is.na(gene.symbol) & gene.symbol != "", sub(";.*", "", gene.symbol), NA_character_)) %>%
+    arrange(p) %>% mutate(fdr = p.adjust(p, "fdr"))
+  arm_m <- if (mname == "COV") arm else paste0(arm, "_SVA")
+  stem <- file.path(OUT_DIR, paste0(arm_m, "_", code))
+  write_csv(res, paste0(stem, ".csv.gz"))
+  chisq <- qchisq(1 - res$p[is.finite(res$p) & res$p > 0], 1)
+  write_csv(tibble(arm = arm_m, code, contrast = inputs[[code]], n = ncol(beta_sub),
+                   n_case = as.integer(table(keep$comparison)[2]), n_ref = as.integer(table(keep$comparison)[1]),
+                   covariates = paste(covs, collapse = "+"), model = models[[mname]],
+                   n_sv = if (mname == "SVA") tryCatch(as.integer(ew$sva.ret$n.sv), error = function(e) NA_integer_) else 0L,
+                   n_tested = nrow(res), n_fdr05 = sum(res$fdr < 0.05), n_hits = sum(res$fdr < 0.05 & abs(res$beta) > 0.01),
+                   n_bonf = sum(res$p < 0.05 / nrow(res)), lambda = median(chisq) / qchisq(0.5, 1)),
+            paste0(stem, "_SUMMARY.csv"))
+  cat("[ok]", arm_m, code, "hits:", sum(res$fdr < 0.05 & abs(res$beta) > 0.01), "\n")
+}

@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+NONE_SVA,A3,df_A3_asthma_NONATOPIC_vs_Control_NonAtopic,48,39,9,sex+age,sva,5,864152,0,0,0,0.9735044442870775

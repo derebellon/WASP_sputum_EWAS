@@ -1,0 +1,2 @@
+arm,code,contrast,n,n_case,n_ref,covariates,model,n_sv,n_tested,n_fdr05,n_hits,n_bonf,lambda
+MEASURED_SVA,A13,df_A13_phenotype_signature_C5_vs_rest,183,26,157,sex+age+neutrophils1_ratio+lymphocytes1_ratio+monocytesmacrophages1_ratio+eosinophils1_ratio+squamouscells1_ratio,sva,11,864152,0,0,0,0.9235802894558917
