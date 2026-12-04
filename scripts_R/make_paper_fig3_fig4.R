@@ -54,7 +54,7 @@ make_volcano <- function(csv, title) {
   res$label_txt <- ifelse(!is.na(res$gene) & res$gene != "", res$gene, res$probeID)
 
   p <- ggplot(res, aes(x = beta, y = log10p, color = category)) +
-    geom_point(aes(size = category), alpha = 0.85) +
+    geom_point(aes(size = category), alpha = 0.85, show.legend = TRUE) +  # TRUE keeps keys for absent levels so patchwork can collect one legend
     { if (is.finite(t20)) geom_hline(yintercept = t20, colour = "red", linetype = "dotted", linewidth = 0.8) } +
     { if (is.finite(t10)) geom_hline(yintercept = t10, colour = "red", linetype = "dashed", linewidth = 0.8) } +
     { if (is.finite(t05)) geom_hline(yintercept = t05, colour = "#B22222", linetype = "dashed", linewidth = 1.2) } +
@@ -77,12 +77,14 @@ make_volcano <- function(csv, title) {
     res %>% filter(category != "Not Sig", beta >  0.01) %>% arrange(fdr, desc(abs(beta))) %>% slice_head(n = 8),
     res %>% filter(category != "Not Sig", beta < -0.01) %>% arrange(fdr, desc(abs(beta))) %>% slice_head(n = 8))
   if (nrow(lab)) {
-    lab$is_gene <- !is.na(lab$gene) & lab$gene != ""
-    common <- list(size = 4.6, label.size = 0.3, box.padding = 0.5, point.padding = 0.5,
-                   max.overlaps = 50, min.segment.length = 0, segment.alpha = 0.7)
-    g <- lab[lab$is_gene, , drop = FALSE]; c_ <- lab[!lab$is_gene, , drop = FALSE]
-    if (nrow(g))  p <- p + do.call(geom_label_repel, c(list(data = g,  mapping = aes(x = beta, y = log10p, label = label_txt), fontface = "bold.italic"), common))
-    if (nrow(c_)) p <- p + do.call(geom_label_repel, c(list(data = c_, mapping = aes(x = beta, y = log10p, label = label_txt), fontface = "bold"), common))
+    ## One repel layer (so gene and CpG labels repel each other), fontface mapped per
+    ## label; show.legend = FALSE keeps the "a" glyph out of the shared legend.
+    lab$face <- ifelse(!is.na(lab$gene) & lab$gene != "", "bold.italic", "bold")
+    p <- p + geom_label_repel(data = lab,
+                              aes(x = beta, y = log10p, label = label_txt, fontface = face),
+                              size = 4.6, label.size = 0.3, box.padding = 0.5, point.padding = 0.5,
+                              force = 3, max.overlaps = Inf, min.segment.length = 0,
+                              segment.alpha = 0.7, seed = 42, show.legend = FALSE)
   }
   p
 }
