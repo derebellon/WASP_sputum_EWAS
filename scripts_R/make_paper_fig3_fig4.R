@@ -61,6 +61,8 @@ make_volcano <- function(csv, title, force_probes = character(0)) {
     geom_vline(xintercept = c(-0.01, 0.01), linetype = "dotted", color = "black", linewidth = 0.8) +
     scale_color_manual(values = cols, drop = FALSE, name = "Significance\n(|Beta|>0.01)") +
     scale_size_manual(values = sizes, drop = FALSE, guide = "none") +
+    ## headroom above the most significant CpGs so their labels are never clipped
+    scale_y_continuous(expand = expansion(mult = c(0.02, 0.12))) +
     guides(color = guide_legend(override.aes = list(size = 4))) +
     theme_classic(base_size = 16) +
     ylab(expression(bold(-log[10](p-value)))) +
@@ -141,7 +143,7 @@ ggsave(file.path(PAPER_FIG_DIR, "Figure4_severe_asthma_phenotypes.png"),
 ## same make_volcano() from its own per-CpG files (see the HPC task note).
 make_supp <- function(outfile, specs, layout, width, height) {
   ps <- lapply(specs, function(s) {
-    path <- f(s$csv)
+    path <- if (!is.null(s$dir)) file.path(s$dir, s$csv) else f(s$csv)
     if (!file.exists(path)) { cat("[skip]", s$csv, "not found\n"); return(NULL) }
     make_volcano(path, s$title)
   })
@@ -150,9 +152,11 @@ make_supp <- function(outfile, specs, layout, width, height) {
   g <- if (layout == "single") ps[[1]]
        else if (layout == "row2" && length(ps) >= 2) ps[[1]] + ps[[2]]
        else if (layout == "row3" && length(ps) >= 3) (ps[[1]] + ps[[2]]) / ps[[3]]
+       else if (layout == "grid4" && length(ps) >= 4) (ps[[1]] + ps[[2]]) / (ps[[3]] + ps[[4]])
        else Reduce(`+`, ps)
-  g <- g + plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") &
-       theme(plot.tag = element_text(size = 24, face = "bold"))
+  ## panel letters only for multi-panel figures (a single panel needs no "A")
+  g <- if (length(ps) > 1) g + plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") &
+         theme(plot.tag = element_text(size = 24, face = "bold")) else g
   ggsave(file.path(PAPER_FIG_DIR, outfile), g, width = width, height = height, dpi = 300, bg = "white")
   cat("[ok]", outfile, "\n")
 }
@@ -174,4 +178,13 @@ make_supp("FigureS5_phenotype.png", list(
 make_supp("FigureS10_C6.png", list(
   list(csv = "EWAS_A14_phenotype_signature_C6_vs_rest.csv", title = "Atopic controls (C6) versus all other participants")), "single", 10, 8)
 
-cat("[ok] Figures 3, 4 and supplementary volcanoes (S3, S4, S5, S10) written to", PAPER_FIG_DIR, "\n")
+
+## S6: sputum inflammatory phenotypes, one versus rest (no cell adjustment, step 08).
+SENS_DIR <- Sys.getenv("SENS_TAB_DIR", unset = file.path(RESULTS_ROOT, "06_sensitivity_inflammatory"))
+make_supp("FigureS6_inflammatory.png", list(
+  list(dir = SENS_DIR, csv = "EWAS_SENSITIVITY_Sputum_Eosinophilic_vs_Rest.csv",        title = "Eosinophilic sputum versus all other participants"),
+  list(dir = SENS_DIR, csv = "EWAS_SENSITIVITY_Sputum_Neutrophilic_vs_Rest.csv",        title = "Neutrophilic sputum versus all other participants"),
+  list(dir = SENS_DIR, csv = "EWAS_SENSITIVITY_Sputum_Mixed granulocytic_vs_Rest.csv",  title = "Mixed granulocytic sputum versus all other participants"),
+  list(dir = SENS_DIR, csv = "EWAS_SENSITIVITY_Sputum_Paucigranulocytic_vs_Rest.csv",   title = "Paucigranulocytic sputum versus all other participants")), "grid4", 18, 13)
+
+cat("[ok] Figures 3, 4 and supplementary volcanoes (S3, S4, S5, S6, S10) written to", PAPER_FIG_DIR, "\n")
